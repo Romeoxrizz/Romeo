@@ -5,7 +5,7 @@
 <h1 align="center">Romeo</h1>
 
 <p align="center">
-  A distinct, statically typed language for portable programs.<br>
+  An AI-oriented, statically typed language for building portable programs.<br>
   Created by <strong>Udit Vashisht</strong>.
 </p>
 
@@ -17,12 +17,14 @@
   <a href="docs/ROMEO_CONTRIBUTING.md">Contributing</a>
 </p>
 
-> **Status:** Romeo 1.0.0 is an actively developed language. Its syntax, compiler and tooling are available in this repository; check the specification and limitations below before relying on a feature.
+> **Romeo 1.0.0 is released.** Write concise programs, get actionable compiler feedback, and verify changes with Romeo's CLI and project tools.
 
-Romeo has expression-oriented functions, static types, explicit effect declarations,
-bounds-checked arrays and strings, and a WebAssembly target. The compiler is implemented
-in dependency-free JavaScript. An optional native C build path is available for programs
-supported by that backend.
+Romeo is designed for AI-assisted coding: its compact project maps, focused local guides,
+structured diagnostics, and incremental checks help coding agents understand a project,
+make targeted edits, and verify the result. Romeo has expression-oriented functions,
+static types, explicit effect declarations, bounds-checked arrays and strings, and a
+WebAssembly target. Its dependency-free JavaScript compiler provides fast feedback; an
+optional native C build path is available for supported programs.
 
 ## Try Romeo
 
@@ -62,15 +64,16 @@ node src/cli.js agent guide syntax
 See the [language specification](docs/ROMEO_SPEC.md), [memory model](docs/ROMEO_MEMORY_MODEL.md),
 [compiler stages](docs/ROMEO_COMPILER_STAGES.md), and [AI coding workflow](docs/ROMEO_AI_CODING_AGENTS.md).
 
-## Current limits
+## Built for an AI coding workflow
 
-- The compiler does not enforce full ownership or borrow checking. The ownership document is a proposal, not an implemented guarantee.
-- The compiler reclaims temporary allocations at scalar function boundaries and in a narrow class of pure loop bodies. Escaping references can still accumulate; Romeo has no general ownership checker or tracing collector.
-- Romeo functions are synchronous. Host-side task coordination does not add language-level async syntax or parallel WebAssembly execution.
-- The standard packages and host integrations are growing; native code generation has a smaller supported surface than the WebAssembly path.
-- Performance results cover specific workloads and machines. They do not establish that Romeo is generally faster or smaller than another language.
+- Give an agent focused context with project maps and version-matched guides.
+- Get structured compiler diagnostics that tools can inspect and act on.
+- Check projects incrementally and run the same test suite locally.
+- Build portable WebAssembly modules, with a native C path for supported programs.
 
-Read [known design limits](docs/ROMEO_MEMORY_MODEL.md), [benchmark methods and data](docs/ROMEO_BENCHMARKS.md), and the [project roadmap](ROADMAP.md).
+The [language specification](docs/ROMEO_SPEC.md) describes Romeo's implemented syntax
+and behavior. See the [memory model](docs/ROMEO_MEMORY_MODEL.md) and
+[benchmarks](docs/ROMEO_BENCHMARKS.md) for implementation details and measured results.
 
 ## Native builds
 
