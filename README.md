@@ -5,7 +5,7 @@
 <h1 align="center">Romeo</h1>
 
 <p align="center">
-  An AI-oriented, statically typed language for building portable programs.<br>
+  Romeo is a modern, statically typed programming language built for performance, WebAssembly, systems development, and AI-assisted software engineering.<br>
   Created by <strong>Udit Vashisht</strong>.
 </p>
 
