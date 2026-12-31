@@ -3,6 +3,7 @@ import { parseStage, checkStage } from './pipeline.js'
 import { loadProject } from './project.js'
 import { KERNEL_API } from './kernel-api.js'
 import { DENSE_BUILTINS } from './builtins.js'
+import { findReclaimableLoops } from './regions.js'
 
 const types = { i32: 'int32_t', f64: 'double', bool: 'bool', str: 'r_string *' }
 const ctype = t => {
@@ -90,6 +91,7 @@ function emitProgramC(ast, { sourceFile, files } = {}) {
     ...ast.impls.flatMap(impl => impl.methods), ...checked.instances]
   const lineDirective = node => (files?.get(node) ?? sourceFile) && node?.line
     ? '\n#line ' + node.line + ' ' + JSON.stringify(files?.get(node) ?? sourceFile) + '\n' : ''
+  const reclaimableLoops = findReclaimableLoops(ast)
   // The checker folds constant references into literal expressions.
   const signatures = fns.map(fn => {
     if (fn.typeParams.length) throw new Error('Native backend does not support generics')
@@ -267,11 +269,21 @@ function emitProgramC(ast, { sourceFile, files } = {}) {
       case 'indexAssign': return expr(s.target) + ' = ' + expr(s.value) + ';'
       case 'fieldAssign': return expr(s.target) + ' = ' + expr(s.value) + ';'
       case 'return': return 'return' + (s.value ? ' ' + expr(s.value) : '') + ';'
-      case 'while': return 'while (' + expr(s.cond) + ') ' + block(s.body)
+      case 'while': {
+        const body = block(s.body)
+        if (!reclaimableLoops.has(s)) return 'while (' + expr(s.cond) + ') ' + body
+        const mark = 'r_region_' + loopId++
+        return 'while (' + expr(s.cond) + ') { r_allocation *' + mark + ' = r_allocations; ' + body + ' r_reset(' + mark + '); }'
+      }
       case 'for': {
         const name = variable(s.varName)
+        const body = block(s.body)
+        if (!reclaimableLoops.has(s)) return '{ int32_t r_end = ' + expr(s.end) + '; for (int32_t ' + name + ' = ' + expr(s.start) +
+          '; ' + name + (s.inclusive ? ' <= ' : ' < ') + 'r_end; ' + name + ' = r_add(' + name + ', 1)) ' + body + ' }'
+        const mark = 'r_region_' + loopId++
         return '{ int32_t r_end = ' + expr(s.end) + '; for (int32_t ' + name + ' = ' + expr(s.start) +
-          '; ' + name + (s.inclusive ? ' <= ' : ' < ') + 'r_end; ' + name + ' = r_add(' + name + ', 1)) ' + block(s.body) + ' }'
+          '; ' + name + (s.inclusive ? ' <= ' : ' < ') + 'r_end; ' + name + ' = r_add(' + name + ', 1)) { r_allocation *' +
+          mark + ' = r_allocations; ' + body + ' r_reset(' + mark + '); } }'
       }
       case 'forEach': {
         const a = arrayInfo(s.iterable.type), id = loopId++
@@ -308,6 +320,12 @@ static void *r_alloc(size_t size) {
   if (!r_allocations && atexit(r_cleanup)) abort();
   r_allocation *p = malloc(sizeof(*p) + size); if (!p) abort();
   p->next = r_allocations; r_allocations = p; return p + 1;
+}
+static void r_reset(r_allocation *mark) {
+  while (r_allocations != mark) {
+    if (!r_allocations) abort();
+    r_allocation *p = r_allocations; r_allocations = p->next; free(p);
+  }
 }
 static void *r_copy(const void *src, size_t size) { void *p = r_alloc(size); memcpy(p, src, size); return p; }
 static int32_t r_index(int32_t i, int32_t len) { if (i < 0 || i >= len) abort(); return i; }

@@ -1,8 +1,9 @@
 # Romeo Memory Model
 
-Status: describes the current Wasm runtime. Heap allocation uses a bump pointer, with
-automatic function-scoped arena restoration for functions whose parameters and return
-type are scalar. This is not a general ownership system or tracing collector.
+Status: describes the current Wasm and native runtimes. Heap allocation uses a bump
+pointer/list allocator, with automatic function-scoped Wasm arena restoration for
+scalar-boundary functions and conservative loop-body regions on both backends. This is
+not a general ownership system or tracing collector.
 Companion documents:
 [`ROMEO_SPEC.md`](ROMEO_SPEC.md) (language semantics),
 [`ROMEO_ARCHITECTURE.md`](ROMEO_ARCHITECTURE.md) (compiler + ABI),
@@ -19,9 +20,9 @@ implemented by the compiler.
 2. **Every access is accounted for.** The compiler is the only code that reads or
    writes memory; it emits either a static data offset, an allocator-provided range, or
    a bounds-checked index.
-3. **Leak-safe, not leak-free.** Nothing is ever freed in 0.4, so use-after-free and
-   double-free cannot occur; memory only grows until the program exits. Bounded memory
-   is a later goal (K-005; see §8).
+3. **Reclaim only where escape is ruled out.** The compiler restores temporary storage
+   at proven scalar function boundaries and selected loop iterations. Other allocations
+   remain live until process/module exit.
 4. **No undefined behaviour for source-level programs.** Integer overflow wraps,
    out-of-range indexes stop the program cleanly, uninitialised memory is never
    readable through the language.
@@ -33,10 +34,10 @@ implemented by the compiler.
 | `i32` | wasm `i32` | wasm local / operand stack | function activation |
 | `f64` | wasm `f64` | wasm local / operand stack | function activation |
 | `bool` | wasm `i32` (0 or 1) | wasm local / operand stack | function activation |
-| `str` | wasm `i32` pointer | pointer in local; bytes in linear memory | reclaimed when confined to scalar-boundary function frames; otherwise never freed |
-| `[T; N]` | wasm `i32` pointer | pointer in local; slots in linear memory (struct/enum elements are 4-byte pointers) | reclaimed when confined to scalar-boundary function frames; otherwise never freed |
-| `struct S` | wasm `i32` pointer | pointer in local; fields in a heap object (`size` bytes) | reclaimed when confined to scalar-boundary function frames; otherwise never freed |
-| `enum E` | wasm `i32` pointer | pointer in local; `[tag: i32][payload fields]` in a heap object | reclaimed when confined to scalar-boundary function frames; otherwise never freed |
+| `str` | wasm `i32` pointer | pointer in local; bytes in linear memory | reclaimed at scalar-boundary function exit or eligible loop-iteration exit; otherwise retained |
+| `[T; N]` | wasm `i32` pointer | pointer in local; slots in linear memory (struct/enum elements are 4-byte pointers) | reclaimed at scalar-boundary function exit or eligible loop-iteration exit; otherwise retained |
+| `struct S` | wasm `i32` pointer | pointer in local; fields in a heap object (`size` bytes) | reclaimed at scalar-boundary function exit or eligible loop-iteration exit; otherwise retained |
+| `enum E` | wasm `i32` pointer | pointer in local; `[tag: i32][payload fields]` in a heap object | reclaimed at scalar-boundary function exit or eligible loop-iteration exit; otherwise retained |
 
 ### 2.1 Linear memory layout
 
@@ -119,6 +120,19 @@ behavior, because those references may be held by callers. Wasm memory pages rem
 grown after an arena reset; only the allocation pointer is reclaimed. This is a safe
 arena optimization, not full ownership checking, cycle collection, or a promise that
 all long-running programs have bounded memory.
+
+### 3.2 Conservative loop-body regions
+
+Both emitters also mark/reset around each iteration of a `while` or counted `for` loop
+when static inspection proves the body contains only local declarations and pure
+expressions. The proof rejects calls, assignments, heap writes, returns, `break`,
+`continue`, and nested loops. Consequently, a body cannot publish a temporary pointer
+through a function call, mutate an object that outlives the iteration, or skip the
+reset. The loop condition and counted-loop bounds are evaluated outside the region.
+Wasm restores its bump pointer; native C frees allocation-list entries created since
+the mark. Any loop outside this narrow subset keeps the prior lifetime behavior.
+Returned values remain valid because only the loop body’s private allocations are
+reclaimed.
 - If `n` is negative or the rounded addition overflows 32 bits, the allocator's
   behavior is unspecified; source-level programs cannot request such sizes because:
   - string sizes come from literal lengths + concatenation lengths + host
@@ -243,7 +257,8 @@ Guaranteed for programs that pass the checker:
   byte indexes are checked; string lengths are stored and trusted only as produced by
   literals/`__concat`/`slice`/host builders; `slice` validates `0 <= start <= end <=
   len` before allocating; static data offsets come from the compiler's own string pool.
-- **No use-after-free, no double-free** (nothing is freed).
+- **No source-visible use-after-free from compiler-managed regions.** Region eligibility
+  is conservative and excludes calls, heap writes, early exits, and nested loops.
 - **No uninitialised reads via the language**: array constructors write every slot;
   struct literals write every field; enum constructors write the tag and the active
   variant's payload fields, and `match` reads only the payload of the matching tag;
@@ -255,15 +270,16 @@ Guaranteed for programs that pass the checker:
 - **No data races** in the current single-threaded model (no threads, no shared
   memory, no atomics).
 
-Not guaranteed at 0.4:
+Not guaranteed:
 
-- **Bounded memory / no leaks.** Every string concatenation, `to_str` conversion, valid
-  `slice`, array construction, struct literal and enum constructor grows the heap and
-  is never reclaimed. A long-running loop can exhaust memory (allocation then traps).
+- **Bounded memory / no leaks for all programs.** Scalar-boundary function frames and
+  proven pure loop bodies reclaim temporaries. Heap references that escape through
+  returns, parameters, mutation, or calls are retained; repeated escaping allocations
+  can still exhaust memory (allocation then traps).
 - **Bounded stack.** Deep recursion (including tail recursion) grows the wasm stack and
   eventually traps; there is no tail-call guarantee.
-- **Confidentiality of memory.** Earlier heap contents are not zeroed on reuse (there
-  is no reuse yet) and there is no memory zeroing on exit; the host can read all of
+- **Confidentiality of memory.** Reclaimed heap contents are not zeroed on reuse and
+  there is no memory zeroing on exit; the host can read all of
   linear memory through its exports. Do not keep secrets in a module you do not trust.
 - **Resource quotas.** The host does not limit memory pages, instruction count, or
   output size; embedders that accept untrusted programs should add their own limits
@@ -277,7 +293,8 @@ A bump allocator is ~20 wasm instructions, has zero per-object headers, and neve
 moves objects. Scalar-boundary function frames now restore their saved allocator
 position, so their temporary objects can be reused without moving live references.
 Heap references crossing such a frame still require the non-reclaiming path; those
-allocations can grow without bound.
+allocations can grow without bound. Conservative loop regions (§3.2) also reclaim
+temporary allocations without changing the allocation strategy.
 
 ## 8. Further memory work (K-005)
 
@@ -285,10 +302,9 @@ Options were evaluated in [`ROMEO_LANGUAGE_RESEARCH.md`](ROMEO_LANGUAGE_RESEARCH
 and [`ROMEO_ARCHITECTURE.md`](ROMEO_ARCHITECTURE.md) §4; function-scoped reclamation is
 the first implemented step. Broader reclamation remains future work:
 
-1. **Loop-iteration regions** — a compiler pass proves an allocation cannot escape a
-   loop iteration and resets the heap pointer at iteration exit. No object
-   headers, no tracing; preserves aliasing rules for escaping values. Needs a sound
-   escape analysis (including arrays stored into other arrays).
+1. **Broader loop-iteration regions** — the current pass only handles pure bodies with
+   local declarations. Extending it requires sound escape analysis for calls,
+   conditional writes, and arrays/structs stored into other heap objects.
 2. **Mark-sweep GC** behind the same `__alloc` interface — precise stack maps would be
    required, which the current "every value is a local/operand" design makes feasible
    but not free; would be an optional module variant, never mandatory.

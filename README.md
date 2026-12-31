@@ -65,7 +65,7 @@ See the [language specification](docs/ROMEO_SPEC.md), [memory model](docs/ROMEO_
 ## Current limits
 
 - The compiler does not enforce full ownership or borrow checking. The ownership document is a proposal, not an implemented guarantee.
-- Heap allocations that cannot be safely reclaimed at scalar function boundaries remain allocated until the module exits. Romeo does not have a tracing garbage collector.
+- The compiler reclaims temporary allocations at scalar function boundaries and in a narrow class of pure loop bodies. Escaping references can still accumulate; Romeo has no general ownership checker or tracing collector.
 - Romeo functions are synchronous. Host-side task coordination does not add language-level async syntax or parallel WebAssembly execution.
 - The standard packages and host integrations are growing; native code generation has a smaller supported surface than the WebAssembly path.
 - Performance results cover specific workloads and machines. They do not establish that Romeo is generally faster or smaller than another language.

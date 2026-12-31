@@ -18,6 +18,7 @@ import { slotSize } from './types.js'
 import { DENSE_BUILTINS } from './builtins.js'
 import { KERNEL_API } from './kernel-api.js'
 import { PRINT_IMPORT, TO_STR_IMPORT, OUT_OF_BOUNDS_IMPORT, STR_IMPORT } from './abi.js'
+import { findReclaimableLoops } from './regions.js'
 
 const I32 = 0x7f
 const F64 = 0x7c
@@ -364,10 +365,13 @@ class Emitter {
         this.emitExpr(stmt.cond)
         this.op(0x45) // i32.eqz
         this.emitBrIf(lblExit)
+        const regionMark = this.mod.reclaimableLoops.has(stmt) ? this.allocLocal(I32) : -1
+        if (regionMark >= 0) { this.opU(0x23, 0); this.setLocal(regionMark) }
         this.loops.push({ breakLabel: lblExit, continueLabel: lblHead })
         this.emitBlock(stmt.body)
         this.loops.pop()
         if (stmt.body.tail && stmt.body.tail.type !== 'void') this.op(0x1a) // drop
+        if (regionMark >= 0) { this.getLocal(regionMark); this.opU(0x24, 0) }
         this.emitBr(lblHead)
         this.closeBlock() // end loop
         this.closeBlock() // end block
@@ -391,11 +395,14 @@ class Emitter {
         this.op(stmt.inclusive ? I32_LE_S : I32_LT_S)
         this.op(0x45) // i32.eqz
         this.emitBrIf(lblExit)
+        const regionMark = this.mod.reclaimableLoops.has(stmt) ? this.allocLocal(I32) : -1
+        if (regionMark >= 0) { this.opU(0x23, 0); this.setLocal(regionMark) }
         const lblCont = this.openBlock(0x02, VOID_BLOCK)
         this.loops.push({ breakLabel: lblExit, continueLabel: lblCont })
         this.emitBlock(stmt.body)
         this.loops.pop()
         if (stmt.body.tail && stmt.body.tail.type !== 'void') this.op(0x1a) // drop
+        if (regionMark >= 0) { this.getLocal(regionMark); this.opU(0x24, 0) }
         this.closeBlock() // end continue block
         this.getLocal(iIdx)
         this.constI32(1)
@@ -1103,7 +1110,8 @@ export function emitWasm(program, { foldConstants = true } = {}) {
     internType([I32, I32], I32), // __eq
   ]
 
-  const mod = { fnIndex, runtime, imports, foldConstants, reclaimable }
+  const mod = { fnIndex, runtime, imports, foldConstants, reclaimable,
+    reclaimableLoops: findReclaimableLoops(program) }
   const userBodies = fns.map((fn) => new Emitter(fn, mod).finish())
   const runtimeBodies = [rtAlloc(), rtConcat(runtime.alloc), rtEq()]
 

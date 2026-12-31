@@ -3,6 +3,16 @@
 All notable changes to Romeo. Versions follow the language/compiler version reported by
 `romeo version` and `package.json`.
 
+## Unreleased
+
+### Added
+
+- Conservative per-iteration heap regions in the Wasm and native C emitters for
+  counted `for` and `while` loops whose bodies contain only local declarations and
+  pure expressions. Calls, heap writes, control-flow exits, and nested loops disable
+  the optimization. Cross-backend tests verify bounded temporary allocation and
+  validity of returned strings.
+
 ## 0.5.0 — 2026-12-30
 
 Generic functions, better error suggestions and machine-readable diagnostics.

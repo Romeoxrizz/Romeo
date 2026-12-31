@@ -1,8 +1,10 @@
-# Romeo implementation checklist (0.5.0 state)
+# Romeo implementation checklist (1.0.0 working tree)
 
 This file tracks the gap between the long-term 1.0 vision and the code that actually
 exists, is tested and is documented. Nothing here is checked unless a test or measured
-run in this repository backs it. Last updated: 2026-12-30, Romeo 0.5.0, 355 tests.
+run in this repository backs it. Last updated: 2026-12-31. Baseline before this update:
+455 Node tests passed; current working tree: 457 Node tests passed, with Python bridge
+tests 10 passed and 2 skipped under `tools/verify-local.sh`.
 
 ## Done and verified in this repository
 
@@ -38,6 +40,9 @@ run in this repository backs it. Last updated: 2026-12-30, Romeo 0.5.0, 355 test
       `npm test` runs on current Node.
 - [x] Versioned, searchable knowledge base (`knowledge/`, `tools/kb.mjs`,
       `kb-2026-12-30.6`), decisions K-004, K-023 and K-025 marked implemented with evidence.
+- [x] Conservative per-iteration temporary reclamation for eligible pure `while` and
+      counted `for` bodies on Wasm and native C; interpreter/Wasm/native output parity
+      and returned-string validity are covered by `test/backend_parity.test.js`.
 - [x] Docs: spec 0.5, README, CHANGELOG, ROADMAP, architecture, security, memory model,
       compiler design, benchmarks, contributing.
 
@@ -51,8 +56,10 @@ run in this repository backs it. Last updated: 2026-12-30, Romeo 0.5.0, 355 test
   type arguments.
 - No standard library yet: `Option`, `Result`, `List` are user-written declarations,
   not built-in modules; there is no `?` operator or checked arithmetic.
-- Memory is bounds-checked and leak-safe but **not leak-free** (bump allocator, no
-  reclamation); structs/enums/arrays are reference values with shared mutation.
+- Memory is bounds-checked and has conservative function-frame and loop-body
+  reclamation, but **not leak-free**: escaping heap references can accumulate. The
+  compiler does not enforce general ownership or borrow rules; structs/enums/arrays are
+  reference values with shared mutation.
 - Strings are byte-based; no Unicode character APIs, splitting, trimming, formatting.
 - Numbers are `i32` and `f64` only; integer overflow wraps; no checked arithmetic yet.
 - Effects are limited to `Stdio`; no user-defined effects, `Fs`/`Net`, or capability
