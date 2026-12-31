@@ -1,0 +1,9 @@
+struct Fraction { numerator: i32, denominator: i32 }
+fn fraction_add(a: Fraction, b: Fraction) -> Fraction {
+  Fraction { numerator: a.numerator*b.denominator + b.numerator*a.denominator,
+    denominator: a.denominator*b.denominator }
+}
+fn fraction_multiply(a: Fraction, b: Fraction) -> Fraction {
+  Fraction { numerator: a.numerator*b.numerator, denominator: a.denominator*b.denominator }
+}
+fn fraction_value(a: Fraction) -> f64 { (a.numerator as f64) / (a.denominator as f64) }

@@ -1,0 +1,4 @@
+Romeo is a small programming language.
+Romeo programs can train small neural networks.
+A model learns patterns from examples.
+A model predicts the next token from its context.

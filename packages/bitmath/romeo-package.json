@@ -1,0 +1,6 @@
+{
+  "name": "bitmath",
+  "version": "1.0.0",
+  "description": "Integer bit-like arithmetic using powers of two",
+  "entry": "src.romeo"
+}

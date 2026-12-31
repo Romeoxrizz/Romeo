@@ -1,0 +1,17 @@
+/// FizzBuzz with string concatenation, to_str and if-expressions.
+fn main() needs { Stdio } {
+    let n = 1
+    while n <= 15 {
+        let label = if n % 15 == 0 {
+            "FizzBuzz"
+        } else if n % 3 == 0 {
+            "Fizz"
+        } else if n % 5 == 0 {
+            "Buzz"
+        } else {
+            to_str(n)
+        }
+        print(to_str(n) + " -> " + label)
+        n = n + 1
+    }
+}

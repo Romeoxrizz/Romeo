@@ -1,0 +1,9 @@
+def bonus(score: i32, amount: i32) -> i32:
+    score + amount
+
+def multiplier(score: i32, factor: i32) -> i32:
+    score * factor
+
+def main() needs Stdio:
+    let final_score = 100 |> bonus(25) |> multiplier(3)
+    print("Final score: " + to_str(final_score))

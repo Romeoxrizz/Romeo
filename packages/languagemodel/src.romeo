@@ -1,0 +1,12 @@
+// Model handles and requests use JSON text returned by the transformer host.
+fn lm_create(config: str) -> str needs { Host } { host_call("lm_new", config) }
+fn lm_step(model: str, tokens: str, targets: str) -> str needs { Host } {
+  host_call("lm_train", "{\"model\":" + model + ",\"tokens\":" + tokens + ",\"targets\":" + targets + "}")
+}
+fn lm_step_rate(model: str, tokens: str, targets: str, rate: f64) -> str needs { Host } {
+  host_call("lm_train", "{\"model\":" + model + ",\"tokens\":" + tokens + ",\"targets\":" + targets + ",\"rate\":" + to_str(rate) + "}")
+}
+fn lm_sample(model: str, tokens: str, count: i32) -> str needs { Host } {
+  host_call("lm_generate", "{\"model\":" + model + ",\"tokens\":" + tokens + ",\"count\":" + to_str(count) + "}")
+}
+fn lm_close(model: str) -> str needs { Host } { host_call("lm_release", model) }

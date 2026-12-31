@@ -1,0 +1,6 @@
+fn parsing_digit_value(c: i32) -> i32 {
+  if c >= 48 && c <= 57 { c-48 } else { -1 }
+}
+fn parsing_digit_char_code(digit: i32) -> i32 {
+  if digit >= 0 && digit <= 9 { digit+48 } else { -1 }
+}

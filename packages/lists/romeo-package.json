@@ -1,0 +1,6 @@
+{
+  "name": "lists",
+  "version": "1.0.0",
+  "entry": "src.romeo",
+  "description": "Persistent generic linked lists with iterative traversal"
+}

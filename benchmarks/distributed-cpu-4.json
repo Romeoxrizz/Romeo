@@ -1,0 +1,10 @@
+{
+  "workers": 4,
+  "epochs": 300,
+  "weight": 2.000070218062843,
+  "bias": 0.999823917632197,
+  "loss": 8.170472677495069e-9,
+  "serialDifference": 0,
+  "elapsedMs": 137.247035,
+  "note": "Elapsed includes serial reference verification and worker startup."
+}

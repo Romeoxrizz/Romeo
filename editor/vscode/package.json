@@ -1,0 +1,123 @@
+{
+  "name": "romeo-language",
+  "displayName": "Romeo Language",
+  "description": "Romeo syntax highlighting, snippets and compiler diagnostics",
+  "version": "1.0.0",
+  "publisher": "romeo-lang",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "main": "./extension.cjs",
+  "activationEvents": [
+    "onLanguage:romeo",
+    "onCommand:romeo.run",
+    "onDebug:romeo-gdb",
+    "onCommand:romeo.runPython"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "romeo",
+        "aliases": [
+          "Romeo",
+          "romeo"
+        ],
+        "extensions": [
+          ".romeo"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "romeo",
+        "scopeName": "source.romeo",
+        "path": "./syntaxes/romeo.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "romeo",
+        "path": "./snippets/romeo.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "romeo.run",
+        "title": "Romeo: Run Current File"
+      },
+      {
+        "command": "romeo.runPython",
+        "title": "Romeo: Run Current File with Python"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "romeo.run",
+          "when": "resourceLangId == romeo",
+          "group": "navigation"
+        }
+      ]
+    },
+    "debuggers": [
+      {
+        "type": "romeo-gdb",
+        "label": "Romeo (GDB)",
+        "languages": [
+          "romeo"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "required": [
+              "program"
+            ],
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "Native executable built with Romeo --debug"
+              },
+              "cwd": {
+                "type": "string",
+                "description": "Working directory"
+              },
+              "gdbPath": {
+                "type": "string",
+                "description": "GDB executable with DAP support",
+                "default": "gdb"
+              },
+              "stopAtBeginningOfMainSubprogram": {
+                "type": "boolean",
+                "description": "Stop at the beginning of main",
+                "default": true
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "romeo-gdb",
+            "request": "launch",
+            "name": "Debug Romeo executable",
+            "program": "${workspaceFolder}/main",
+            "cwd": "${workspaceFolder}",
+            "stopAtBeginningOfMainSubprogram": true
+          }
+        ]
+      }
+    ],
+    "configuration": {
+      "title": "Romeo",
+      "properties": {
+        "romeo.python.executable": {
+          "type": "string",
+          "default": "",
+          "description": "Python executable used for Romeo Python library calls"
+        }
+      }
+    }
+  }
+}

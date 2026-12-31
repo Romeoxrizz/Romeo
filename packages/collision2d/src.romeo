@@ -1,0 +1,10 @@
+struct Rect2 { x: f64, y: f64, width: f64, height: f64 }
+fn collision_rects(a: Rect2, b: Rect2) -> bool {
+  a.x < b.x+b.width && a.x+a.width > b.x && a.y < b.y+b.height && a.y+a.height > b.y
+}
+fn collision_circles(x1: f64, y1: f64, r1: f64, x2: f64, y2: f64, r2: f64) -> bool {
+  let dx = x1-x2
+  let dy = y1-y2
+  let r = r1+r2
+  dx*dx+dy*dy <= r*r
+}

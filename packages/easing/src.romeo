@@ -1,0 +1,5 @@
+fn easing_in_quad(t: f64) -> f64 { t*t }
+fn easing_out_quad(t: f64) -> f64 { 1.0-(1.0-t)*(1.0-t) }
+fn easing_in_out(t: f64) -> f64 {
+  if t < 0.5 { 2.0*t*t } else { 1.0-2.0*(1.0-t)*(1.0-t) }
+}

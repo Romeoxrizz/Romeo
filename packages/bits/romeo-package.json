@@ -1,0 +1,6 @@
+{
+  "name": "bits",
+  "version": "1.0.0",
+  "entry": "src.romeo",
+  "description": "Integer parity checks"
+}

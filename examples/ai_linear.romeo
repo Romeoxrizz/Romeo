@@ -1,0 +1,38 @@
+#!romeo indent
+use "autodiff"
+use "aiadam"
+
+def main() needs Stdio:
+    let tape = ai_tape_new()
+    let optimizer_w = ai_adam_new()
+    let optimizer_b = ai_adam_new()
+    let weight = 0.0
+    let bias = 0.0
+    let xs = [0.0, 1.0, 2.0, 3.0]
+    let ys = [1.0, 3.0, 5.0, 7.0]
+    let last_loss = 0.0
+    for epoch in 0..400:
+        ai_tape_reset(tape)
+        let w = ai_var(tape, weight)
+        let b = ai_var(tape, bias)
+        let loss = ai_var(tape, 0.0)
+        for i in 0..4:
+            let x = ai_var(tape, xs[i])
+            let y = ai_var(tape, ys[i])
+            let prediction = ai_add(tape, ai_mul(tape, w, x), b)
+            loss = ai_add(tape, loss, ai_mse_one(tape, prediction, y))
+        loss = ai_mul(tape, loss, ai_var(tape, 0.25))
+        let backward_ok = ai_backward(tape, loss)
+        last_loss = tape.value[loss]
+        let weight_ok = ai_adam_step(tape, w, optimizer_w, 0.03)
+        let bias_ok = ai_adam_step(tape, b, optimizer_b, 0.03)
+        weight = tape.value[w]
+        bias = tape.value[b]
+    print("weight")
+    print(weight)
+    print("bias")
+    print(bias)
+    print("loss")
+    print(last_loss)
+    print("prediction for 4")
+    print(weight * 4.0 + bias)

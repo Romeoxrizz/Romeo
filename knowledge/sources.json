@@ -1,0 +1,1019 @@
+{
+  "schema": "romeo-kb-sources@1",
+  "kbVersion": "kb-2026-12-30.6",
+  "retrieved": "2026-12-30",
+  "licenseNote": "Metadata was retrieved from the official sites and repositories on 2026-12-30 (HTTP status for documentation URLs; GitHub REST API for repository license/branch; raw LICENSE files where the API reported NOASSERTION). Romeo copies no source code or documentation prose from these projects; sources are cited for design research. Always re-check a license before reusing code.",
+  "topics": [
+    "grammar",
+    "types",
+    "compiler",
+    "runtime",
+    "memory",
+    "concurrency",
+    "stdlib",
+    "performance",
+    "security",
+    "ecosystem",
+    "tooling",
+    "interop"
+  ],
+  "sources": [
+    {
+      "id": "python-docs",
+      "name": "Python 3 documentation",
+      "kind": "language-docs",
+      "url": "https://docs.python.org/3/",
+      "repo": null,
+      "license": "PSF-2.0",
+      "licenseEvidence": "https://docs.python.org/3/copyright.html (Copyright (c) 2001 Python Software Foundation; points to History and License, the PSF license)",
+      "branch": null,
+      "verified": {
+        "date": "2026-12-30",
+        "urlStatus": 200,
+        "repoApi": false,
+        "note": "Documentation snapshot showed Python 3.15.3 at retrieval."
+      },
+      "focus": [
+        "grammar",
+        "types",
+        "stdlib",
+        "tooling",
+        "memory"
+      ],
+      "summary": "Reference documentation for the Python language: indentation-based syntax, dynamic typing, a large batteries-included standard library and a REPL-centred workflow.",
+      "findings": [
+        {
+          "topic": "grammar",
+          "insight": "Blocks are delimited by indentation and newlines; the grammar is small and readable but significant whitespace and newline-sensitive parsing complicate tooling and translation."
+        },
+        {
+          "topic": "types",
+          "insight": "Objects carry types at runtime; optional type hints are checked by external tools, not by the interpreter."
+        },
+        {
+          "topic": "stdlib",
+          "insight": "A large standard library shipped with the implementation gives short programs real capability (text, collections, files, HTTP) without a package step."
+        },
+        {
+          "topic": "tooling",
+          "insight": "An interactive REPL, the traceback format and pdb set the baseline developers expect from a language."
+        },
+        {
+          "topic": "memory",
+          "insight": "Reference counting plus a cycle collector reclaims memory automatically, at the cost of a GC and object headers."
+        }
+      ],
+      "romeoTakeaways": [
+        "Keep readable, newline-friendly syntax, but keep explicit braces and an explicit type checker instead of indentation-sensitive parsing (no decision needed: existing design).",
+        "Adopt byte-oriented slicing and substring operations with simple, predictable rules (K-001); reject implicit truthiness (K-008) and implicit numeric coercion (K-009).",
+        "A standard library and REPL are high-value future work (K-017, K-022)."
+      ],
+      "caveats": [
+        "Python's runtime semantics (dynamic typing, exceptions, truthiness) are intentionally not copied; see K-006..K-009."
+      ]
+    },
+    {
+      "id": "cpython",
+      "name": "CPython",
+      "kind": "source-repo",
+      "url": "https://github.com/python/cpython",
+      "repo": "https://github.com/python/cpython",
+      "license": "PSF-2.0",
+      "licenseEvidence": "https://github.com/python/cpython/blob/main/LICENSE (History of the Software + PSF License Version 2)",
+      "branch": "main",
+      "verified": {
+        "date": "2026-12-30",
+        "urlStatus": 200,
+        "repoApi": true,
+        "note": "GitHub API reported NOASSERTION for the license; the LICENSE file is the PSF license history. Default branch main."
+      },
+      "focus": [
+        "compiler",
+        "runtime",
+        "memory",
+        "performance",
+        "tooling",
+        "interop"
+      ],
+      "summary": "The reference Python implementation: tokenizer and PEG parser, AST, symbol table, bytecode compiler, evaluation loop, garbage collector, C API and a large tooling surface.",
+      "findings": [
+        {
+          "topic": "compiler",
+          "insight": "A clear staged pipeline (source -> tokens -> PEG grammar -> AST -> symbol table -> bytecode -> interpreter) keeps each stage replaceable; the grammar is declarative."
+        },
+        {
+          "topic": "runtime",
+          "insight": "A bytecode interpreter with a C object model is portable and easy to extend, but a fixed evaluation loop leaves performance on the table."
+        },
+        {
+          "topic": "performance",
+          "insight": "Recent versions add an adaptive specializing interpreter that rewrites instructions using observed types, improving speed without a separate JIT."
+        },
+        {
+          "topic": "memory",
+          "insight": "Reference counts give immediate reclamation; a generational cycle collector handles cycles. Object headers, refcount traffic and the GC are the cost."
+        },
+        {
+          "topic": "tooling",
+          "insight": "dis, sys.settrace, ast and rich tracebacks make the implementation observable to users and tool authors."
+        },
+        {
+          "topic": "interop",
+          "insight": "A stable C ABI plus a C API is the reason Python has such a large native extension ecosystem."
+        }
+      ],
+      "romeoTakeaways": [
+        "Keep Romeo's small staged pipeline (lexer -> parser -> checker -> Wasm emitter) and document it; a future typed IR/optimizer is staged separately (K-014), inspired by the clarity of CPython's phases and its adaptive specialization idea.",
+        "Ship a debug-friendly CLI and tracebacks now; a REPL, disassembler and debugger are future tooling (K-022).",
+        "Romeo's Wasm host-import ABI plays the role of CPython's C API boundary; keep it small, documented and append-only (0.4 appends imports 8..13)."
+      ],
+      "caveats": [
+        "CPython is a large C codebase; Romeo borrows architecture ideas only, no code."
+      ]
+    },
+    {
+      "id": "rust-reference",
+      "name": "The Rust Reference",
+      "kind": "language-docs",
+      "url": "https://doc.rust-lang.org/reference/",
+      "repo": null,
+      "license": "MIT OR Apache-2.0",
+      "licenseEvidence": "https://github.com/rust-lang/rust (LICENSE-MIT and LICENSE-APACHE); the Reference is maintained in that repository",
+      "branch": null,
+      "verified": {
+        "date": "2026-12-30",
+        "urlStatus": 200,
+        "repoApi": false,
+        "note": "Documentation site; license follows the rust-lang/rust repository."
+      },
+      "focus": [
+        "grammar",
+        "types",
+        "memory",
+        "security",
+        "concurrency"
+      ],
+      "summary": "The normative reference for Rust's syntax, type system and semantics: ownership, borrowing, lifetimes, traits, generics, pattern matching and unsafe code.",
+      "findings": [
+        {
+          "topic": "grammar",
+          "insight": "Expression-oriented syntax with block expressions, match arms, if-let/while-let and a strict distinction between expressions and statements."
+        },
+        {
+          "topic": "types",
+          "insight": "Algebraic data types (enum + match) and traits with generics give expressive static typing without inheritance; Option/Result replace null and exceptions."
+        },
+        {
+          "topic": "memory",
+          "insight": "Ownership and borrowing make use-after-free, double-free and data races compile errors without a tracing GC; the cost is a steep learning curve and borrow-checker complexity."
+        },
+        {
+          "topic": "security",
+          "insight": "Safe Rust is memory-safe by construction; unsafe blocks confine the exceptions and must uphold documented invariants."
+        },
+        {
+          "topic": "concurrency",
+          "insight": "Send/Sync marker traits make thread-safety part of the type system; shared mutable state must use explicit synchronisation types."
+        }
+      ],
+      "romeoTakeaways": [
+        "Romeo 0.3 already adopted nominal enums + exhaustive match (K-011 extends patterns later).",
+        "Romeo adopts the spirit of 'explicit and checkable' (no null K-007, no exceptions K-006, no implicit coercion K-009), but not ownership checking yet (K-005): its cost is high and must be measured before adoption.",
+        "String slicing in Rust (str::get / byte-index panic) informed Romeo's explicit byte indexing with a runtime bounds error (K-001)."
+      ],
+      "caveats": [
+        "Rust's borrow checker is a multi-year engineering effort; Romeo documents its leak-safe bump allocator until a reclamation design is verified."
+      ]
+    },
+    {
+      "id": "rust",
+      "name": "rust-lang/rust (rustc and toolchain)",
+      "kind": "source-repo",
+      "url": "https://github.com/rust-lang/rust",
+      "repo": "https://github.com/rust-lang/rust",
+      "license": "MIT OR Apache-2.0",
+      "licenseEvidence": "LICENSE-MIT and LICENSE-APACHE in the repository",
+      "branch": "main",
+      "verified": {
+        "date": "2026-12-30",
+        "urlStatus": 200,
+        "repoApi": true,
+        "note": "GitHub API reported Apache-2.0 (SPDX expression in files is MIT OR Apache-2.0); default branch main."
+      },
+      "focus": [
+        "compiler",
+        "tooling",
+        "ecosystem",
+        "performance",
+        "interop",
+        "runtime"
+      ],
+      "summary": "The Rust compiler and toolchain: a query-based incremental compiler with a series of IRs, a package manager (Cargo), formatter, linter, language server and a large crate ecosystem.",
+      "findings": [
+        {
+          "topic": "compiler",
+          "insight": "rustc lowers through several IRs (HIR for resolved syntax, MIR for borrow checking and optimisations, then LLVM IR); each IR makes one class of analysis simpler."
+        },
+        {
+          "topic": "tooling",
+          "insight": "A query system caches compiler results so incremental builds and IDE analysis reuse work; cargo, rustfmt, clippy and rust-analyzer make the ecosystem feel integrated."
+        },
+        {
+          "topic": "ecosystem",
+          "insight": "crates.io plus semver-aware Cargo manifests, lockfiles and workspaces are a proven package-management model."
+        },
+        {
+          "topic": "performance",
+          "insight": "Zero-cost abstractions plus LLVM optimisation yield native speed, at the price of long compile times."
+        },
+        {
+          "topic": "interop",
+          "insight": "Rust types have no stable ABI; FFI goes through C-compatible types and extern blocks."
+        },
+        {
+          "topic": "runtime",
+          "insight": "No GC and no async runtime in the language: the standard library defines Futures and leaves executors to libraries/ecosystem."
+        }
+      ],
+      "romeoTakeaways": [
+        "A staged IR pipeline (syntax -> typed IR -> lowered IR -> backend) is the model for Romeo's future optimizer (K-014); no IR is claimed yet.",
+        "Tooling is a first-class part of a language: formatter, linter, test runner, package manager and LSP are roadmap items (K-018, K-022).",
+        "Translation frontends should lower into a typed IR, not textually transpile (K-020)."
+      ],
+      "caveats": [
+        "rustc's size and compile times are not goals for Romeo; any borrowed architecture must stay proportionate to a small compiler."
+      ]
+    },
+    {
+      "id": "go-spec",
+      "name": "The Go Programming Language Specification",
+      "kind": "specification",
+      "url": "https://go.dev/ref/spec",
+      "repo": null,
+      "license": "BSD-3-Clause",
+      "licenseEvidence": "https://github.com/golang/go/blob/master/LICENSE (Go is distributed under the BSD-3-Clause license; the spec is part of the Go distribution)",
+      "branch": null,
+      "verified": {
+        "date": "2026-12-30",
+        "urlStatus": 200,
+        "repoApi": false,
+        "note": "Single-page normative specification."
+      },
+      "focus": [
+        "grammar",
+        "types",
+        "concurrency",
+        "memory",
+        "stdlib",
+        "security",
+        "interop"
+      ],
+      "summary": "A compact, complete specification of Go: a small grammar, structural interfaces, goroutines and channels, packages and a garbage-collected runtime.",
+      "findings": [
+        {
+          "topic": "grammar",
+          "insight": "A small grammar with explicit blocks and semicolon insertion; several declaration forms are unified (var, short declaration :=, for with ranges and for-in style iteration)."
+        },
+        {
+          "topic": "types",
+          "insight": "Interfaces are satisfied implicitly (structural typing); generics arrived in Go 1.18 with explicit type parameters and constraints."
+        },
+        {
+          "topic": "concurrency",
+          "insight": "Goroutines and channels make concurrency a first-class, readable part of the language; 'share memory by communicating' is a design principle."
+        },
+        {
+          "topic": "memory",
+          "insight": "A concurrent tracing GC eliminates manual free; escape analysis keeps many values on the stack."
+        },
+        {
+          "topic": "security",
+          "insight": "Memory safety holds for ordinary Go code; unsafe and cgo are the explicit escape hatches."
+        },
+        {
+          "topic": "interop",
+          "insight": "cgo bridges to C, and exported Go functions can be called from C."
+        },
+        {
+          "topic": "stdlib",
+          "insight": "A strong standard library (net/http, encoding, testing) makes real programs short."
+        }
+      ],
+      "romeoTakeaways": [
+        "Iteration should read naturally: `for x in array` mirrors Go's range loop while keeping bounds safety implicit via the element type (K-002).",
+        "Keep the grammar small and explicit; reject truthiness and implicit conversions (K-008, K-009).",
+        "Go's implicit interface satisfaction suggests a low-ceremony traits design for later (K-004), and goroutine/channel ergonomics are a reference for structured concurrency (K-016)."
+      ],
+      "caveats": [
+        "Go's GC and runtime scheduler are out of scope until Romeo has a memory and concurrency design (K-005, K-016)."
+      ]
+    },
+    {
+      "id": "go",
+      "name": "golang/go (the Go toolchain)",
+      "kind": "source-repo",
+      "url": "https://github.com/golang/go",
+      "repo": "https://github.com/golang/go",
+      "license": "BSD-3-Clause",
+      "licenseEvidence": "https://github.com/golang/go/blob/master/LICENSE",
+      "branch": "master",
+      "verified": {
+        "date": "2026-12-30",
+        "urlStatus": 200,
+        "repoApi": true,
+        "note": "GitHub API reported BSD-3-Clause; default branch master."
+      },
+      "focus": [
+        "compiler",
+        "runtime",
+        "tooling",
+        "ecosystem",
+        "performance"
+      ],
+      "summary": "The Go compiler, runtime (scheduler, GC), and the go command with its integrated formatter, vet, test, doc and language server.",
+      "findings": [
+        {
+          "topic": "compiler",
+          "insight": "The gc toolchain uses a unified IR (noding) feeding an SSA backend; compilation is fast and self-hosting."
+        },
+        {
+          "topic": "tooling",
+          "insight": "gofmt removes formatting debate; go test, go vet, go doc and gopls ship with the language and share one command."
+        },
+        {
+          "topic": "ecosystem",
+          "insight": "Go modules with a checksum database and module proxy solve reproducible fetching with minimal ceremony."
+        },
+        {
+          "topic": "runtime",
+          "insight": "The runtime provides goroutine scheduling (M:N), channels, timers and a concurrent GC; language semantics depend on it."
+        },
+        {
+          "topic": "performance",
+          "insight": "Fast compilation and respectable runtime performance come from simplicity and escape analysis rather than aggressive inlining."
+        }
+      ],
+      "romeoTakeaways": [
+        "A formatter and a combined `romeo` command (test/fmt/vet/doc) are high-value tooling goals (K-022); today the CLI only has check/build/run/version.",
+        "Module/registry lessons (versions, checksums, proxies) inform the future package plan (K-018).",
+        "Keep the Wasm code generator simple and measure it (see docs/ROMEO_BENCHMARKS.md) instead of chasing backend complexity before an IR exists (K-014)."
+      ],
+      "caveats": [
+        "Go's runtime is written in Go plus assembly; Romeo's runtime is the JS host plus the Wasm engine."
+      ]
+    },
+    {
+      "id": "zig-docs",
+      "name": "Zig documentation",
+      "kind": "language-docs",
+      "url": "https://ziglang.org/documentation/",
+      "repo": null,
+      "license": "MIT",
+      "licenseEvidence": "https://github.com/ziglang/zig/blob/master/LICENSE (Zig is MIT licensed; documentation is part of the project)",
+      "branch": null,
+      "verified": {
+        "date": "2026-12-30",
+        "urlStatus": 200,
+        "repoApi": false,
+        "note": "Documentation tracks the development version at retrieval."
+      },
+      "focus": [
+        "grammar",
+        "types",
+        "memory",
+        "security",
+        "tooling",
+        "interop",
+        "concurrency"
+      ],
+      "summary": "Documentation for Zig: explicit allocators, error unions and optionals, comptime metaprogramming, defer/errdefer, safety checks, C interop and cross-compilation.",
+      "findings": [
+        {
+          "topic": "memory",
+          "insight": "No hidden allocations: functions that allocate take an explicit allocator, making memory costs visible in signatures."
+        },
+        {
+          "topic": "types",
+          "insight": "comptime lets types and functions be parameterised at compile time without a separate generics syntax; error unions and ?T optionals are built-in."
+        },
+        {
+          "topic": "grammar",
+          "insight": "defer/errdefer express cleanup next to resource acquisition; control flow is explicit."
+        },
+        {
+          "topic": "security",
+          "insight": "Safety checks (bounds, overflow, unreachable) are on by default in debug/safe modes and can be disabled in release-fast builds; undefined behaviour is a documented hazard."
+        },
+        {
+          "topic": "interop",
+          "insight": "Direct C ABI compatibility, translate-c and `zig cc` make incremental adoption in C projects practical."
+        },
+        {
+          "topic": "tooling",
+          "insight": "zig build, zig test and built-in cross-compilation ship in one toolchain; the compiler is also a build system."
+        },
+        {
+          "topic": "concurrency",
+          "insight": "The language exposes threads, atomics and async I/O primitives rather than a runtime scheduler (the old async/await was removed in favour of explicit I/O)."
+        }
+      ],
+      "romeoTakeaways": [
+        "Explicit, documented allocation behaviour is good: Romeo 0.4 supports slicing but the host allocates through `__alloc`, and every allocation site is documented (see ROMEO_MEMORY_MODEL).",
+        "Keep runtime safety checks by default (array/string bounds) rather than copying Zig's disable-in-release-fast switch.",
+        "Zig's integrated test/build tooling is a model for a future single `romeo` tool (K-022); comptime-style metaprogramming stays experimental (K-012)."
+      ],
+      "caveats": [
+        "Zig's compile-time execution model is a language-wide design; Romeo will not bolt it on without a separate design (K-012)."
+      ]
+    },
+    {
+      "id": "zig",
+      "name": "ziglang/zig repository",
+      "kind": "source-repo",
+      "url": "https://github.com/ziglang/zig",
+      "repo": "https://github.com/ziglang/zig",
+      "license": "MIT",
+      "licenseEvidence": "https://github.com/ziglang/zig/blob/master/LICENSE (MIT, 'The MIT License (Expat)', Zig contributors)",
+      "branch": "master",
+      "verified": {
+        "date": "2026-12-30",
+        "urlStatus": 200,
+        "repoApi": true,
+        "note": "Repository description reads 'Moved to Codeberg'; primary development is on Codeberg, the GitHub repository still resolves with MIT license and default branch master."
+      },
+      "focus": [
+        "compiler",
+        "performance",
+        "tooling",
+        "interop"
+      ],
+      "summary": "The Zig compiler and standard library repository (now a Codeberg-first project with a GitHub presence).",
+      "findings": [
+        {
+          "topic": "compiler",
+          "insight": "A self-hosted compiler with multiple backends (LLVM and self-hosted x86/ARM/Wasm, plus a C backend) and incremental compilation; the compiler doubles as the build system."
+        },
+        {
+          "topic": "performance",
+          "insight": "Compile-time execution, direct C ABI and careful control over layout are used for performance-critical and embedded code."
+        },
+        {
+          "topic": "interop",
+          "insight": "`zig cc`/`zig c++` as drop-in C/C++ compilers and translate-c lower the barrier to mixing languages."
+        },
+        {
+          "topic": "tooling",
+          "insight": "zig build/test/fmt are one binary; documentation includes a language reference and standard library docs generated from source."
+        }
+      ],
+      "romeoTakeaways": [
+        "Mirror check: sources move (Zig to Codeberg). The knowledge base records repository location per source and requires re-verification dates.",
+        "A single self-contained toolchain binary with test/build/fmt is the long-term tooling target (K-022)."
+      ],
+      "caveats": [
+        "GitHub may lag the Codeberg primary repository; source metadata must be re-verified before citing repository details."
+      ]
+    },
+    {
+      "id": "julia-docs",
+      "name": "Julia documentation",
+      "kind": "language-docs",
+      "url": "https://docs.julialang.org/",
+      "repo": null,
+      "license": "MIT",
+      "licenseEvidence": "https://github.com/JuliaLang/julia/blob/master/LICENSE.md (MIT License)",
+      "branch": null,
+      "verified": {
+        "date": "2026-12-30",
+        "urlStatus": 200,
+        "repoApi": false,
+        "note": "Official manual for the current stable release."
+      },
+      "focus": [
+        "grammar",
+        "types",
+        "performance",
+        "concurrency",
+        "stdlib",
+        "interop",
+        "tooling"
+      ],
+      "summary": "Documentation for Julia: a dynamic language for technical computing built around multiple dispatch, rich parametric types, JIT specialization and a math-friendly syntax.",
+      "findings": [
+        {
+          "topic": "types",
+          "insight": "Multiple dispatch selects methods by the types of all arguments; parametric types and abstract type hierarchies organise numeric code."
+        },
+        {
+          "topic": "performance",
+          "insight": "Functions are specialized per argument type by a JIT; type stability is the key performance discipline and is visible through @code_warntype."
+        },
+        {
+          "topic": "grammar",
+          "insight": "Mathematical notation (juxtaposition, unicode identifiers, broadcasting with a dot) and macros make domain code terse, at the cost of a larger grammar."
+        },
+        {
+          "topic": "stdlib",
+          "insight": "Pkg, LinearAlgebra, Dates and the test framework ship with the language; Pkg manages environments and precompilation."
+        },
+        {
+          "topic": "concurrency",
+          "insight": "Tasks are green threads scheduled by the runtime; @threads and Distributed provide parallelism."
+        },
+        {
+          "topic": "interop",
+          "insight": "ccall calls C/Fortran directly; packages call Python/R/Java."
+        },
+        {
+          "topic": "tooling",
+          "insight": "The REPL is the primary interface; Revise reloads code, Debugger and Profile support development."
+        }
+      ],
+      "romeoTakeaways": [
+        "Multiple dispatch is powerful but requires a very different type system and compiler; kept experimental (K-013), not in Romeo's core.",
+        "Byte-based string indexing (K-001): Julia's character indexing by code point is convenient for text, but Romeo's UTF-8 byte model is explicit and matches its Wasm representation; Swift-style grapheme clusters and Julia-style char indexing were rejected for 0.4.",
+        "JIT specialization and type-stability diagnostics are future ideas for an optimizing backend (K-014), not something to claim now."
+      ],
+      "caveats": [
+        "Julia's start-up latency and JIT complexity are well-known costs; not a goal for Romeo's small compiler."
+      ]
+    },
+    {
+      "id": "julia",
+      "name": "JuliaLang/julia repository",
+      "kind": "source-repo",
+      "url": "https://github.com/JuliaLang/julia",
+      "repo": "https://github.com/JuliaLang/julia",
+      "license": "MIT",
+      "licenseEvidence": "https://github.com/JuliaLang/julia/blob/master/LICENSE.md",
+      "branch": "master",
+      "verified": {
+        "date": "2026-12-30",
+        "urlStatus": 200,
+        "repoApi": true,
+        "note": "GitHub API reported MIT; default branch master."
+      },
+      "focus": [
+        "compiler",
+        "runtime",
+        "memory",
+        "performance",
+        "tooling"
+      ],
+      "summary": "Julia's implementation: lowering to typed IR, type inference, JIT compilation through LLVM, a runtime with a garbage collector and task scheduler, and the Pkg tooling.",
+      "findings": [
+        {
+          "topic": "compiler",
+          "insight": "Julia lowers source to a typed SSA IR, runs type inference to specialise methods, and emits LLVM IR at runtime. Inference quality drives performance."
+        },
+        {
+          "topic": "runtime",
+          "insight": "A runtime library handles dispatch, tasks, GC, and JIT compilation; the runtime is a large fraction of the system."
+        },
+        {
+          "topic": "memory",
+          "insight": "A tracing GC frees users from ownership, with allocation reduction as the main optimisation lever."
+        },
+        {
+          "topic": "tooling",
+          "insight": "Pkg environments, precompilation caches and Revise form an integrated developer workflow."
+        }
+      ],
+      "romeoTakeaways": [
+        "Separating a typed IR from the language surface is the useful lesson (K-014); Romeo should design a typed IR before any optimizer rather than emitting Wasm straight from the AST forever.",
+        "Ahead-of-time compilation and a tiny compiler remain Romeo's strengths; do not add a JIT/runtime without measuring the need."
+      ],
+      "caveats": [
+        "Julia's compiler/runtime is far larger than Romeo; ideas are borrowed at the level of architecture only."
+      ]
+    },
+    {
+      "id": "swift-book",
+      "name": "The Swift Programming Language",
+      "kind": "language-docs",
+      "url": "https://docs.swift.org/swift-book/",
+      "repo": null,
+      "license": "Apache-2.0 WITH Swift Runtime Library Exception",
+      "licenseEvidence": "https://github.com/swiftlang/swift/blob/main/LICENSE.txt (Apache License 2.0 plus Runtime Library Exception; the book is maintained in that repository)",
+      "branch": null,
+      "verified": {
+        "date": "2026-12-30",
+        "urlStatus": 200,
+        "repoApi": false,
+        "note": "Official language guide."
+      },
+      "focus": [
+        "grammar",
+        "types",
+        "memory",
+        "security",
+        "concurrency"
+      ],
+      "summary": "The official guide to Swift: optionals, value/reference types, protocols and extensions, generics, error handling, ARC and structured concurrency with actors.",
+      "findings": [
+        {
+          "topic": "types",
+          "insight": "Optionals make absence explicit (`T?`, nil) and must be unwrapped; enums with associated values plus switch form algebraic data types; protocols and extensions provide abstraction without inheritance."
+        },
+        {
+          "topic": "memory",
+          "insight": "Automatic Reference Counting (ARC) with copy-on-write value types and weak/unowned references; no tracing GC, but retain cycles are a user-visible hazard."
+        },
+        {
+          "topic": "security",
+          "insight": "Definite initialisation, bounds checks and exclusivity checking prevent common memory errors; unsafe pointers are explicit."
+        },
+        {
+          "topic": "concurrency",
+          "insight": "Structured concurrency (async/await, task groups) and actors make data-race safety checkable by the compiler."
+        },
+        {
+          "topic": "grammar",
+          "insight": "Argument labels, trailing closures and result builders make call sites read like prose, at the cost of a complex parser and type checker."
+        },
+        {
+          "topic": "types",
+          "insight": "switch is exhaustive, supports value bindings, where guards, tuples and enum payloads."
+        }
+      ],
+      "romeoTakeaways": [
+        "Explicit optionality is right (K-007: no bare null); Romeo has no Option type yet because generics are not implemented (K-004).",
+        "Structured concurrency and actors are the strongest modern model to study for K-016; effects in signatures are a related idea.",
+        "Swift's grapheme-cluster string indexing is user-friendly for text but hides byte costs; Romeo keeps byte indexing and byte slicing for 0.4 (K-001)."
+      ],
+      "caveats": [
+        "Swift's type checker and ARC runtime are heavy; Romeo keeps a simple checker and bump allocator for now."
+      ]
+    },
+    {
+      "id": "swift",
+      "name": "swiftlang/swift repository",
+      "kind": "source-repo",
+      "url": "https://github.com/swiftlang/swift",
+      "repo": "https://github.com/swiftlang/swift",
+      "license": "Apache-2.0 WITH Swift Runtime Library Exception",
+      "licenseEvidence": "https://github.com/swiftlang/swift/blob/main/LICENSE.txt",
+      "branch": "main",
+      "verified": {
+        "date": "2026-12-30",
+        "urlStatus": 200,
+        "repoApi": true,
+        "note": "GitHub API reported Apache-2.0; LICENSE.txt is Apache 2.0 with a Runtime Library Exception. Default branch main."
+      },
+      "focus": [
+        "compiler",
+        "runtime",
+        "tooling",
+        "interop",
+        "performance"
+      ],
+      "summary": "The Swift compiler and runtime: SwiftSyntax-based parsing, SIL (Swift Intermediate Language), LLVM backend, ARC runtime, async runtime, SwiftPM and SourceKit-LSP.",
+      "findings": [
+        {
+          "topic": "compiler",
+          "insight": "Swift lowers to SIL, a typed SSA IR with high-level constructs kept intact (ARC, generics, error handling) before LLVM; diagnostics are a headline feature."
+        },
+        {
+          "topic": "tooling",
+          "insight": "SwiftPM, swift-format and SourceKit-LSP provide build, formatting and IDE support; SwiftSyntax exposes the parser as a library for tools."
+        },
+        {
+          "topic": "runtime",
+          "insight": "A runtime library provides ARC, metadata and generic witness tables plus the concurrency runtime."
+        },
+        {
+          "topic": "performance",
+          "insight": "SIL-level optimisations (specialisation, inlining, ARC optimisation) bridge high-level semantics and LLVM."
+        },
+        {
+          "topic": "interop",
+          "insight": "C and C++ interop are supported; the ABI is stable on Apple platforms and evolving elsewhere."
+        }
+      ],
+      "romeoTakeaways": [
+        "A mid-level IR that preserves source-level information (like SIL) is a model for Romeo's future typed IR (K-014), especially for safety checks and diagnostics.",
+        "Exposing the parser/AST as a library enables tools; Tree-sitter-based tooling and a Romeo parser API are future work (K-015)."
+      ],
+      "caveats": [
+        "The repository is large and mostly C++/Swift; Romeo has no native runtime library yet."
+      ]
+    },
+    {
+      "id": "llvm",
+      "name": "LLVM",
+      "kind": "compiler-infrastructure",
+      "url": "https://llvm.org/docs/",
+      "repo": "https://github.com/llvm/llvm-project",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "licenseEvidence": "https://github.com/llvm/llvm-project/blob/main/LICENSE.TXT (Apache 2.0 with LLVM Exceptions; also restated at https://llvm.org/docs/DeveloperPolicy.html)",
+      "branch": "main",
+      "verified": {
+        "date": "2026-12-30",
+        "urlStatus": 200,
+        "repoApi": true,
+        "note": "GitHub API reported NOASSERTION for the monorepo; LICENSE.TXT confirms Apache-2.0 WITH LLVM-exception. Default branch main."
+      },
+      "focus": [
+        "compiler",
+        "performance",
+        "tooling",
+        "interop"
+      ],
+      "summary": "LLVM is a reusable compiler infrastructure: a typed SSA IR, analysis and optimisation passes, code generators for many CPUs (and Wasm), JIT support and testing tools.",
+      "findings": [
+        {
+          "topic": "compiler",
+          "insight": "A single SSA IR with explicit types (including vector and aggregate types) plus target-specific backends separates optimisation from instruction selection; the pass manager composes analyses and transforms."
+        },
+        {
+          "topic": "performance",
+          "insight": "Decades of optimisation passes (inlining, vectorisation, loop transforms, LTO) and machine-specific backends produce competitive native code."
+        },
+        {
+          "topic": "tooling",
+          "insight": "opt/llc/lld, lit and FileCheck form a testing and debugging methodology; IR is inspectable text."
+        },
+        {
+          "topic": "interop",
+          "insight": "Clang, Rust, Swift, Julia and Zig all target LLVM; its C API and language bindings make it the default backend for new languages."
+        }
+      ],
+      "romeoTakeaways": [
+        "Native targets (x86-64/ARM64/RISC-V) should go through a real backend (LLVM or a custom one) fed by Romeo's own typed IR, never by pattern-matching emitted Wasm (K-014, K-019).",
+        "Adopt LLVM-style lit/FileCheck thinking for golden tests (already used: every example has golden output) and IR-level tests once an IR exists.",
+        "Do not embed LLVM in the dependency-free JS compiler; a native backend is a separate toolchain deliverable."
+      ],
+      "caveats": [
+        "Using LLVM as a library means a C++ build dependency; that conflicts with the current zero-dependency design and is therefore future work."
+      ]
+    },
+    {
+      "id": "mlir",
+      "name": "MLIR",
+      "kind": "compiler-infrastructure",
+      "url": "https://mlir.llvm.org/docs/",
+      "repo": "https://github.com/llvm/llvm-project",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "licenseEvidence": "https://github.com/llvm/llvm-project/blob/main/LICENSE.TXT (MLIR lives under llvm/llvm-project/mlir with the LLVM license)",
+      "branch": "main",
+      "verified": {
+        "date": "2026-12-30",
+        "urlStatus": 200,
+        "repoApi": false,
+        "note": "MLIR is a subproject of llvm/llvm-project; there is no separate mlir-org/mlir GitHub repository."
+      },
+      "focus": [
+        "compiler",
+        "tooling",
+        "performance"
+      ],
+      "summary": "MLIR is a compiler infrastructure for designing multi-level intermediate representations: dialects, declarative operation definitions, progressive lowering and reusable passes.",
+      "findings": [
+        {
+          "topic": "compiler",
+          "insight": "Instead of one IR, a stack of dialects (high-level source dialects down to LLVM dialect) supports progressive lowering: each level keeps the abstractions it needs (types, loops, memory, hardware)."
+        },
+        {
+          "topic": "tooling",
+          "insight": "Operations, types and attributes are defined declaratively (TableGen/ODS), which enables generic passes, verifiers, round-trip printing/parsing (mlir-opt) and transform scripts."
+        },
+        {
+          "topic": "performance",
+          "insight": "Reusable passes (canonicalisation, CSE, bufferisation, tiling, vectorisation) compose across dialects; loop and tensor dialects target high-performance codegen."
+        }
+      ],
+      "romeoTakeaways": [
+        "For Romeo a small number of well-typed IR levels is the right analogue of dialects: a typed core IR with verification first, then lowering (K-014). Adopting MLIR itself is not justified for a small JS compiler.",
+        "Every IR should have a textual form (for tests/debugging) and verifiers like MLIR's; write this into the future IR design."
+      ],
+      "caveats": [
+        "MLIR is a large C++ framework; its concepts are adopted selectively, no code."
+      ]
+    },
+    {
+      "id": "tree-sitter",
+      "name": "Tree-sitter",
+      "kind": "parser-tooling",
+      "url": "https://tree-sitter.github.io/tree-sitter/",
+      "repo": "https://github.com/tree-sitter/tree-sitter",
+      "license": "MIT",
+      "licenseEvidence": "https://github.com/tree-sitter/tree-sitter/blob/master/LICENSE (MIT)",
+      "branch": "master",
+      "verified": {
+        "date": "2026-12-30",
+        "urlStatus": 200,
+        "repoApi": true,
+        "note": "GitHub API reported MIT; default branch master."
+      },
+      "focus": [
+        "tooling",
+        "grammar",
+        "interop"
+      ],
+      "summary": "Tree-sitter is an incremental parsing system: generated GLR parsers for source languages, error-tolerant concrete syntax trees, query languages and incremental re-parsing for editors.",
+      "findings": [
+        {
+          "topic": "tooling",
+          "insight": "Editors can re-parse only the changed region and still get a usable syntax tree when code is incomplete; queries (tree-sitter queries) extract highlights, locals and structure declaratively."
+        },
+        {
+          "topic": "grammar",
+          "insight": "Grammars are declarative (grammar.js/JSON) and compiled to C parsers; conflict resolution and precedence are explicit."
+        },
+        {
+          "topic": "interop",
+          "insight": "Parsers are C libraries with bindings for many languages (Node, Rust, Python, Wasm via web-tree-sitter), designed to embed in editors."
+        },
+        {
+          "topic": "tooling",
+          "insight": "Tree-sitter is good for syntax tooling but produces a concrete syntax tree, not name resolution or types; semantic translation still needs its own analysis."
+        }
+      ],
+      "romeoTakeaways": [
+        "Romeo's compiler keeps its dependency-free hand-written recursive descent parser; Tree-sitter grammars would be a parallel artefact for editor syntax highlighting and for future translation frontends (K-015, K-020).",
+        "The knowledge search tool (tools/kb.mjs) uses simple ranked text search like tree-sitter queries rather than loading all docs into one prompt (K-003)."
+      ],
+      "caveats": [
+        "A tree-sitter-romeo grammar is not implemented; parsing for the compiler is still hand-written."
+      ]
+    },
+    {
+      "id": "wasm-spec",
+      "name": "WebAssembly specification",
+      "kind": "specification",
+      "url": "https://webassembly.github.io/spec/",
+      "repo": "https://github.com/WebAssembly/spec",
+      "license": "W3C Software and Document Notice and License (document/, specification/) and Apache-2.0 (spectec/, interpreter/)",
+      "licenseEvidence": "https://github.com/WebAssembly/spec/blob/main/LICENSE (per-directory license notice)",
+      "branch": "main",
+      "verified": {
+        "date": "2026-12-30",
+        "urlStatus": 200,
+        "repoApi": true,
+        "note": "GitHub API reported NOASSERTION because the repository has per-directory licenses; the LICENSE file lists W3C license for document/ and specification/, Apache-2.0 for spectec/ and interpreter/. Default branch main."
+      },
+      "focus": [
+        "runtime",
+        "security",
+        "types",
+        "interop",
+        "tooling",
+        "memory"
+      ],
+      "summary": "The official WebAssembly core specification, reference interpreter and spec test suite: validation, execution, structured control flow, linear memory and traps.",
+      "findings": [
+        {
+          "topic": "runtime",
+          "insight": "A stack machine with structured control flow (block/loop/if, br/br_if, br_table), i32/i64/f32/f64 values; execution is deterministic except for explicit traps."
+        },
+        {
+          "topic": "security",
+          "insight": "Validation is type-safe by construction; code has no access to the host except imports, and memory access is bounds-checked by the engine (or trapped), giving a sandbox with no ambient authority."
+        },
+        {
+          "topic": "interop",
+          "insight": "Modules import functions/memories/globals from the host and export their own; import order defines function indices, which is why Romeo appends new imports and never reorders (ABI rule)."
+        },
+        {
+          "topic": "memory",
+          "insight": "Linear memory is a contiguous, growable byte array; pointers are i32 offsets. There is no built-in free; languages provide allocators."
+        },
+        {
+          "topic": "tooling",
+          "insight": "The reference interpreter and spec tests (wast) demonstrate a semantics-first testing culture."
+        },
+        {
+          "topic": "types",
+          "insight": "Core Wasm 1.0/2.0 has numeric types; reference types, SIMD, threads, exceptions and GC arrived through proposals. High-level aggregates (structs/enums/strings) are a language concern, not a core Wasm type."
+        }
+      ],
+      "romeoTakeaways": [
+        "Romeo's module shape follows Wasm exactly: imports in a fixed append-only order, one exported function per Romeo fn, exported memory and __alloc. 0.4 appends str_* imports 8..13 (K-001).",
+        "Bounds checks are emitted in the module and reported through a host import; the host throws a normal JS error instead of trapping silently. Keep this model and document each import (see ROMEO_SECURITY).",
+        "Wasm GC / component model are future backend options (K-019); Romeo's strings are [len][bytes] in linear memory today."
+      ],
+      "caveats": [
+        "Romeo emits Wasm binary directly without a library; the spec is the authority for encoding and validation."
+      ]
+    },
+    {
+      "id": "clang",
+      "name": "Clang",
+      "kind": "compiler-frontend",
+      "url": "https://clang.llvm.org/docs/",
+      "repo": "https://github.com/llvm/llvm-project",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "licenseEvidence": "https://github.com/llvm/llvm-project/blob/main/LICENSE.TXT (Clang lives under clang/ in the monorepo)",
+      "branch": "main",
+      "verified": {
+        "date": "2026-12-30",
+        "urlStatus": 200,
+        "repoApi": false,
+        "note": "Clang is a subproject of llvm/llvm-project; docs at clang.llvm.org/docs/."
+      },
+      "focus": [
+        "compiler",
+        "tooling",
+        "security",
+        "performance",
+        "interop"
+      ],
+      "summary": "Clang is the LLVM C/C++/Objective-C frontend: a hand-written lexer/parser, rich AST and diagnostics, static analysis, sanitizers, clangd and formatting/linting tools.",
+      "findings": [
+        {
+          "topic": "compiler",
+          "insight": "A hand-written recursive descent parser with a token stream is practical for a complex language; diagnostics with source ranges and fix-it hints are a core product feature."
+        },
+        {
+          "topic": "tooling",
+          "insight": "clangd (LSP), clang-format and clang-tidy are built on the AST and token stream; tooling reuses the frontend instead of reimplementing parsing."
+        },
+        {
+          "topic": "security",
+          "insight": "Address/undefined/memory sanitizers and the static analyzer catch bugs dynamically and statically; `-Werror` style diagnostics enforce discipline."
+        },
+        {
+          "topic": "interop",
+          "insight": "C ABI and `extern \"C\"` are the interoperability substrate for C++."
+        }
+      ],
+      "romeoTakeaways": [
+        "Diagnostics quality is a feature: keep exact, tested error messages (the test suite asserts message text) and add source ranges/fix-its only when the data model supports them (K-015).",
+        "Sanitizer/fuzzing practices are a model for future verification work (K-021); Romeo currently relies on golden tests, exact diagnostics and unit tests."
+      ],
+      "caveats": [
+        "Clang's C++ implementation and scale are not a template for Romeo's JS compiler."
+      ]
+    },
+    {
+      "id": "blood",
+      "name": "Blood",
+      "kind": "language",
+      "url": "https://github.com/anomalyco/blood",
+      "repo": "https://github.com/anomalyco/blood",
+      "license": "MIT",
+      "licenseEvidence": "https://github.com/anomalyco/blood/blob/dev/LICENSE (MIT); repository description 'A stupidly fast language for building anything.', default branch dev",
+      "branch": "dev",
+      "verified": {
+        "date": "2026-12-30",
+        "urlStatus": 200,
+        "repoApi": true,
+        "note": "README inspected from the local checkout in the workspace (blood/README.md) and the repository metadata was checked through the GitHub API on 2026-12-30."
+      },
+      "focus": [
+        "grammar",
+        "types",
+        "memory",
+        "concurrency",
+        "stdlib",
+        "security",
+        "tooling",
+        "performance",
+        "interop",
+        "ecosystem"
+      ],
+      "summary": "Blood is a pre-alpha language that compiles to native code and WebAssembly, combining ownership without a GC or lifetime parameters, structured concurrency, compile-time services/effects, built-in verification tools and a batteries-included standard library.",
+      "findings": [
+        {
+          "topic": "memory",
+          "insight": "Ownership-based memory management without a GC or explicit lifetime annotations (per README); the README itself warns the ownership checker has known gaps and is pre-alpha."
+        },
+        {
+          "topic": "concurrency",
+          "insight": "Structured concurrency constructs (`race`, `parallel`, time limits) are intended to make concurrent code readable and checkable."
+        },
+        {
+          "topic": "security",
+          "insight": "Functions declare the services they use (file system, clock, ...) so tests can substitute them; services are resolved at compile time. The cryptography and TLS code is explicitly unaudited."
+        },
+        {
+          "topic": "tooling",
+          "insight": "Incremental `blood check` and test skipping reuse earlier results; property-based testing and model checking live in `pkg/verify`."
+        },
+        {
+          "topic": "stdlib",
+          "insight": "Batteries-included standard library covering UI, SQL and HTTP."
+        },
+        {
+          "topic": "performance",
+          "insight": "The README claims Wasm output 25-27% smaller than Rust after gzip; this is a project claim we did not reproduce."
+        },
+        {
+          "topic": "compiler",
+          "insight": "Compile-time code generation via `@derive` and compile-time service resolution; targets native code and WebAssembly."
+        }
+      ],
+      "romeoTakeaways": [
+        "Romeo's `needs { Stdio }` effect list is the same idea as Blood's declared services; keep effects part of signatures and never allow an undeclared effect (tested).",
+        "Verification tooling (property tests, fuzzing, model checking) is future work (K-021); 'fast' claims must be measured and reported with environment and method.",
+        "Ownership without lifetimes is attractive (K-005) but pre-alpha caveats are a warning: adopt only with a verified checker and tests.",
+        "Blood is a research peer, not a source to copy: its README states there is no backward compatibility before 1.0."
+      ],
+      "caveats": [
+        "Pre-alpha; no backward-compatibility promise before 1.0.",
+        "README warns the ownership checker has known gaps and that crypto/TLS are unaudited and must not be used in production.",
+        "Benchmark numbers are unverified claims from the project README."
+      ]
+    }
+  ]
+}

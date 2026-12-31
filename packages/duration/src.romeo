@@ -1,0 +1,4 @@
+fn duration_minutes(seconds: i32) -> i32 { seconds / 60 }
+fn duration_hours(seconds: i32) -> i32 { seconds / 3600 }
+fn duration_from_hours(hours: i32) -> i32 { hours * 3600 }
+fn duration_from_minutes(minutes: i32) -> i32 { minutes * 60 }

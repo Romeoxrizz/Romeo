@@ -1,0 +1,45 @@
+// Romeo 0.5: traits, impl blocks, bounds and static method dispatch.
+// Run: romeo run examples/traits.romeo
+trait Shape {
+  fn area(self) -> f64
+  fn name(self) -> str
+}
+
+struct Circle { r: f64 }
+struct Rect { w: f64, h: f64 }
+
+impl Shape for Circle {
+  fn area(self) -> f64 { 3.14159 * self.r * self.r }
+  fn name(self) -> str { "circle" }
+}
+
+impl Shape for Rect {
+  fn area(self) -> f64 { self.w * self.h }
+  fn name(self) -> str { "rect" }
+}
+
+trait Show {
+  fn show(self) -> str
+}
+
+impl Show for i32 {
+  fn show(self) -> str { to_str(self) }
+}
+
+impl Show for Circle {
+  fn show(self) -> str { self.name() }
+}
+
+fn describe<T: Show>(value: T) -> str {
+  "value: " + value.show()
+}
+
+fn main() needs { Stdio } {
+  let c = Circle { r: 2.0 }
+  let r = Rect { w: 3.0, h: 4.0 }
+  print(describe(7))
+  print(describe(c))
+  print(r.area())
+  print(r.name())
+  print(c.area() + r.area())
+}

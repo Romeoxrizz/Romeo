@@ -1,0 +1,30 @@
+use "autodiff"
+
+// Vectors of up to four tape node IDs.
+struct AiVector { size: i32, nodes: [i32; 4] }
+
+fn ai_vector(size: i32) -> AiVector {
+  let v = AiVector { size: 0, nodes: [-1; 4] }
+  if size >= 1 && size <= 4 { v.size = size }
+  v
+}
+
+// Weights are row-major, with one bias node per output.
+fn ai_dense(t: AiTape, input: AiVector, weights: [i32; 16],
+            biases: [i32; 4], outputs: i32, relu: bool) -> AiVector {
+  let out = ai_vector(outputs)
+  if input.size < 1 || input.size > 4 || out.size == 0 {
+    out.size = 0
+    return out
+  }
+  for r in 0..outputs {
+    let sum = biases[r]
+    for c in 0..input.size {
+      sum = ai_add(t, sum, ai_mul(t, weights[r * input.size + c], input.nodes[c]))
+    }
+    if relu { sum = ai_relu(t, sum) }
+    out.nodes[r] = sum
+    if sum < 0 { out.size = 0 }
+  }
+  out
+}

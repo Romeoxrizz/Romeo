@@ -1,0 +1,6 @@
+{
+  "name": "classification",
+  "version": "1.0.0",
+  "description": "Small classification helpers",
+  "entry": "src.romeo"
+}

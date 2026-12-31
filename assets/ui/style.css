@@ -1,0 +1,12 @@
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+body { margin: 0; min-height: 100vh; background: light-dark(#f2f5fa, #161a23); color: light-dark(#17243b, #edf2ff); }
+main { max-width: 46rem; margin: 0 auto; padding: max(1.5rem, env(safe-area-inset-top)) 1.25rem 2rem; }
+h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); letter-spacing: -.035em; }
+.romeo-column { display: flex; flex-direction: column; gap: .8rem; }
+.romeo-row { display: flex; flex-wrap: wrap; gap: .75rem; }
+p { font-size: 1.15rem; line-height: 1.5; margin: .25rem 0; overflow-wrap: anywhere; }
+button { min-height: 44px; padding: .65rem 1.2rem; border: 0; border-radius: .7rem; background: #345dc9; color: white; font: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid #87a7ff; outline-offset: 3px; }
+label { display: flex; flex-direction: column; gap: .4rem; }
+input { min-height: 44px; padding: .4rem .7rem; border-radius: .5rem; font: inherit; }
+form button { align-self: flex-start; }

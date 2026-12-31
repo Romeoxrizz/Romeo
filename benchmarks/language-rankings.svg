@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1010" viewBox="0 0 1240 1010">
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<style>
+ text { font-family: Inter, ui-sans-serif, system-ui, sans-serif; fill: #0f172a }
+ .muted { fill: #64748b } .small { font-size: 13px } .label { font-size: 15px }
+ .title { font-size: 28px; font-weight: 750 } .heading { font-size: 19px; font-weight: 700 }
+ .rank { font-size: 14px; font-weight: 750 } .value { font-size: 13px; font-weight: 600 }
+</style>
+<text x="48" y="55" class="title">Programming language benchmark rankings</text>
+<text x="48" y="82" class="label muted">Ranked only on measured runtime medians. Lower milliseconds = faster.</text>
+<rect x="40" y="108" width="1160" height="492" rx="18" fill="#ffffff" stroke="#dbe3ee"/>
+<text x="68" y="150" class="heading">A · Fair numeric workloads · 6 implementations</text>
+<text x="68" y="174" class="small muted">Same machine, algorithms, iteration counts, output checks, 4 warmups and 15 samples per runtime.</text>
+
+<text x="410" y="207" text-anchor="middle" class="label" font-weight="700">SUM</text>
+<text x="690" y="207" text-anchor="middle" class="label" font-weight="700">FIB</text>
+<text x="970" y="207" text-anchor="middle" class="label" font-weight="700">GCD</text>
+<text x="80" y="243" class="label">C</text>
+<rect x="300" y="220" width="240" height="38" rx="8" fill="#f1f5f9"/>
+<rect x="300" y="220" width="240" height="38" rx="8" fill="#bbf7d0" opacity=".68"/>
+<rect x="348" y="248" width="0.0" height="4" rx="2" fill="#334155" opacity=".45"/>
+<text x="312" y="244" class="rank">#1</text>
+<text x="530" y="244" text-anchor="end" class="value">0.891 ms</text>
+<rect x="580" y="220" width="240" height="38" rx="8" fill="#f1f5f9"/>
+<rect x="580" y="220" width="240" height="38" rx="8" fill="#fed7aa" opacity=".68"/>
+<rect x="628" y="248" width="7.2" height="4" rx="2" fill="#334155" opacity=".45"/>
+<text x="592" y="244" class="rank">#4</text>
+<text x="810" y="244" text-anchor="end" class="value">4.641 ms</text>
+<rect x="860" y="220" width="240" height="38" rx="8" fill="#f1f5f9"/>
+<rect x="860" y="220" width="240" height="38" rx="8" fill="#bbf7d0" opacity=".68"/>
+<rect x="908" y="248" width="0.0" height="4" rx="2" fill="#334155" opacity=".45"/>
+<text x="872" y="244" class="rank">#1</text>
+<text x="1090" y="244" text-anchor="end" class="value">1.004 ms</text>
+<text x="80" y="295" class="label">Romeo / Wasm</text>
+<rect x="300" y="272" width="240" height="38" rx="8" fill="#f1f5f9"/>
+<rect x="300" y="272" width="240" height="38" rx="8" fill="#fef08a" opacity=".68"/>
+<rect x="348" y="300" width="14.2" height="4" rx="2" fill="#334155" opacity=".45"/>
+<text x="312" y="296" class="rank">#3</text>
+<text x="530" y="296" text-anchor="end" class="value">1.340 ms</text>
+<rect x="580" y="272" width="240" height="38" rx="8" fill="#f1f5f9"/>
+<rect x="580" y="272" width="240" height="38" rx="8" fill="#bbf7d0" opacity=".68"/>
+<rect x="628" y="300" width="0.0" height="4" rx="2" fill="#334155" opacity=".45"/>
+<text x="592" y="296" class="rank">#1</text>
+<text x="810" y="296" text-anchor="end" class="value">4.004 ms</text>
+<rect x="860" y="272" width="240" height="38" rx="8" fill="#f1f5f9"/>
+<rect x="860" y="272" width="240" height="38" rx="8" fill="#d9f99d" opacity=".68"/>
+<rect x="908" y="300" width="3.1" height="4" rx="2" fill="#334155" opacity=".45"/>
+<text x="872" y="296" class="rank">#2</text>
+<text x="1090" y="296" text-anchor="end" class="value">1.074 ms</text>
+<text x="80" y="347" class="label">Rust</text>
+<rect x="300" y="324" width="240" height="38" rx="8" fill="#f1f5f9"/>
+<rect x="300" y="324" width="240" height="38" rx="8" fill="#d9f99d" opacity=".68"/>
+<rect x="348" y="352" width="5.8" height="4" rx="2" fill="#334155" opacity=".45"/>
+<text x="312" y="348" class="rank">#2</text>
+<text x="530" y="348" text-anchor="end" class="value">1.053 ms</text>
+<rect x="580" y="324" width="240" height="38" rx="8" fill="#f1f5f9"/>
+<rect x="580" y="324" width="240" height="38" rx="8" fill="#fef08a" opacity=".68"/>
+<rect x="628" y="352" width="6.5" height="4" rx="2" fill="#334155" opacity=".45"/>
+<text x="592" y="348" class="rank">#3</text>
+<text x="810" y="348" text-anchor="end" class="value">4.573 ms</text>
+<rect x="860" y="324" width="240" height="38" rx="8" fill="#f1f5f9"/>
+<rect x="860" y="324" width="240" height="38" rx="8" fill="#fef08a" opacity=".68"/>
+<rect x="908" y="352" width="6.3" height="4" rx="2" fill="#334155" opacity=".45"/>
+<text x="872" y="348" class="rank">#3</text>
+<text x="1090" y="348" text-anchor="end" class="value">1.155 ms</text>
+<text x="80" y="399" class="label">Go</text>
+<rect x="300" y="376" width="240" height="38" rx="8" fill="#f1f5f9"/>
+<rect x="300" y="376" width="240" height="38" rx="8" fill="#fed7aa" opacity=".68"/>
+<rect x="348" y="404" width="17.0" height="4" rx="2" fill="#334155" opacity=".45"/>
+<text x="312" y="400" class="rank">#4</text>
+<text x="530" y="400" text-anchor="end" class="value">1.455 ms</text>
+<rect x="580" y="376" width="240" height="38" rx="8" fill="#f1f5f9"/>
+<rect x="580" y="376" width="240" height="38" rx="8" fill="#d9f99d" opacity=".68"/>
+<rect x="628" y="404" width="0.6" height="4" rx="2" fill="#334155" opacity=".45"/>
+<text x="592" y="400" class="rank">#2</text>
+<text x="810" y="400" text-anchor="end" class="value">4.057 ms</text>
+<rect x="860" y="376" width="240" height="38" rx="8" fill="#f1f5f9"/>
+<rect x="860" y="376" width="240" height="38" rx="8" fill="#fecdd3" opacity=".68"/>
+<rect x="908" y="404" width="23.9" height="4" rx="2" fill="#334155" opacity=".45"/>
+<text x="872" y="400" class="rank">#5</text>
+<text x="1090" y="400" text-anchor="end" class="value">1.711 ms</text>
+<text x="80" y="451" class="label">JavaScript / Node</text>
+<rect x="300" y="428" width="240" height="38" rx="8" fill="#f1f5f9"/>
+<rect x="300" y="428" width="240" height="38" rx="8" fill="#fecdd3" opacity=".68"/>
+<rect x="348" y="456" width="36.2" height="4" rx="2" fill="#334155" opacity=".45"/>
+<text x="312" y="452" class="rank">#5</text>
+<text x="530" y="452" text-anchor="end" class="value">2.520 ms</text>
+<rect x="580" y="428" width="240" height="38" rx="8" fill="#f1f5f9"/>
+<rect x="580" y="428" width="240" height="38" rx="8" fill="#fecdd3" opacity=".68"/>
+<rect x="628" y="456" width="7.4" height="4" rx="2" fill="#334155" opacity=".45"/>
+<text x="592" y="452" class="rank">#5</text>
+<text x="810" y="452" text-anchor="end" class="value">4.664 ms</text>
+<rect x="860" y="428" width="240" height="38" rx="8" fill="#f1f5f9"/>
+<rect x="860" y="428" width="240" height="38" rx="8" fill="#fed7aa" opacity=".68"/>
+<rect x="908" y="456" width="11.6" height="4" rx="2" fill="#334155" opacity=".45"/>
+<text x="872" y="452" class="rank">#4</text>
+<text x="1090" y="452" text-anchor="end" class="value">1.298 ms</text>
+<text x="80" y="503" class="label">Python</text>
+<rect x="300" y="480" width="240" height="38" rx="8" fill="#f1f5f9"/>
+<rect x="300" y="480" width="240" height="38" rx="8" fill="#e2e8f0" opacity=".68"/>
+<rect x="348" y="508" width="138.0" height="4" rx="2" fill="#334155" opacity=".45"/>
+<text x="312" y="504" class="rank">#6</text>
+<text x="530" y="504" text-anchor="end" class="value">46.946 ms</text>
+<rect x="580" y="480" width="240" height="38" rx="8" fill="#f1f5f9"/>
+<rect x="580" y="480" width="240" height="38" rx="8" fill="#e2e8f0" opacity=".68"/>
+<rect x="628" y="508" width="138.0" height="4" rx="2" fill="#334155" opacity=".45"/>
+<text x="592" y="504" class="rank">#6</text>
+<text x="810" y="504" text-anchor="end" class="value">68.772 ms</text>
+<rect x="860" y="480" width="240" height="38" rx="8" fill="#f1f5f9"/>
+<rect x="860" y="480" width="240" height="38" rx="8" fill="#e2e8f0" opacity=".68"/>
+<rect x="908" y="508" width="138.0" height="4" rx="2" fill="#334155" opacity=".45"/>
+<text x="872" y="504" class="rank">#6</text>
+<text x="1090" y="504" text-anchor="end" class="value">21.757 ms</text>
+<text x="68" y="552" class="small muted">Average rank across these 3 workloads (lower is better):</text>
+<text x="475" y="552" class="small" font-weight="700">C 2.00  ·  Romeo / Wasm 2.00  ·  Rust 2.67  ·  Go 3.67</text>
+<text x="475" y="574" class="small" font-weight="700">JavaScript / Node 4.67  ·  Python 6.00</text>
+<rect x="40" y="626" width="1160" height="330" rx="18" fill="#ffffff" stroke="#dbe3ee"/>
+<text x="68" y="668" class="heading">B · Prime counting · separate older comparison · 9 implementations</text>
+<text x="68" y="692" class="small muted">Count primes up to 50,000 by trial division · 5 timed samples · Romeo 2.10.0</text>
+<text x="95" y="722" class="small muted">Implementation</text><text x="635" y="722" class="small muted">Median runtime (log scale)</text>
+
+<text x="95" y="758" class="small">#1  Romeo Wasm (Node)</text>
+<rect x="635" y="744" width="350" height="15" rx="5" fill="#e2e8f0"/>
+<rect x="635" y="744" width="5.0" height="15" rx="5" fill="#bbf7d0" stroke="#cbd5e1"/>
+<text x="1000" y="757" class="small" font-weight="650">2.532 ms</text>
+<text x="95" y="781" class="small">#2  Rust</text>
+<rect x="635" y="767" width="350" height="15" rx="5" fill="#e2e8f0"/>
+<rect x="635" y="767" width="5.0" height="15" rx="5" fill="#d9f99d" stroke="#cbd5e1"/>
+<text x="1000" y="780" class="small" font-weight="650">2.542 ms</text>
+<text x="95" y="804" class="small">#3  C</text>
+<rect x="635" y="790" width="350" height="15" rx="5" fill="#e2e8f0"/>
+<rect x="635" y="790" width="15.2" height="15" rx="5" fill="#fef08a" stroke="#cbd5e1"/>
+<text x="1000" y="803" class="small" font-weight="650">2.909 ms</text>
+<text x="95" y="827" class="small">#4  Romeo native (C backend)</text>
+<rect x="635" y="813" width="350" height="15" rx="5" fill="#e2e8f0"/>
+<rect x="635" y="813" width="17.4" height="15" rx="5" fill="#fed7aa" stroke="#cbd5e1"/>
+<text x="1000" y="826" class="small" font-weight="650">2.966 ms</text>
+<text x="95" y="850" class="small">#5  C++</text>
+<rect x="635" y="836" width="350" height="15" rx="5" fill="#e2e8f0"/>
+<rect x="635" y="836" width="18.3" height="15" rx="5" fill="#fecdd3" stroke="#cbd5e1"/>
+<text x="1000" y="849" class="small" font-weight="650">2.990 ms</text>
+<text x="95" y="873" class="small">#6  JavaScript (Node)</text>
+<rect x="635" y="859" width="350" height="15" rx="5" fill="#e2e8f0"/>
+<rect x="635" y="859" width="41.2" height="15" rx="5" fill="#e2e8f0" stroke="#cbd5e1"/>
+<text x="1000" y="872" class="small" font-weight="650">3.683 ms</text>
+<text x="95" y="896" class="small">#7  Go</text>
+<rect x="635" y="882" width="350" height="15" rx="5" fill="#e2e8f0"/>
+<rect x="635" y="882" width="63.2" height="15" rx="5" fill="#e2e8f0" stroke="#cbd5e1"/>
+<text x="1000" y="895" class="small" font-weight="650">4.500 ms</text>
+<text x="95" y="919" class="small">#8  Lua †</text>
+<rect x="635" y="905" width="350" height="15" rx="5" fill="#e2e8f0"/>
+<rect x="635" y="905" width="248.1" height="15" rx="5" fill="#e2e8f0" stroke="#cbd5e1"/>
+<text x="1000" y="918" class="small" font-weight="650">24.222 ms</text>
+<text x="95" y="942" class="small">#9  Python</text>
+<rect x="635" y="928" width="350" height="15" rx="5" fill="#e2e8f0"/>
+<rect x="635" y="928" width="350.0" height="15" rx="5" fill="#e2e8f0" stroke="#cbd5e1"/>
+<text x="1000" y="941" class="small" font-weight="650">61.228 ms</text>
+<text x="48" y="986" class="small muted">† Lua uses CPU time; others use wall time, so its placement is not directly comparable. These results do not measure memory, safety, compile time, binary size, libraries, or developer productivity.</text>
+<text x="48" y="1005" class="small muted">Sources: benchmarks/romeo-fair-1.0.0-linux-x64-six-runtime-2026-12-31.json and benchmarks/romeo-language-comparison-2.10.0.json</text>
+</svg>

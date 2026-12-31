@@ -1,0 +1,6 @@
+{
+  "name": "fractions",
+  "version": "1.0.0",
+  "description": "Fraction representation and arithmetic",
+  "entry": "src.romeo"
+}

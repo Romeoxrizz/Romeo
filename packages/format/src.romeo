@@ -1,0 +1,2 @@
+fn format_pair(a: str, b: str) -> str { a + ": " + b }
+fn format_number(label: str, n: i32) -> str { format_pair(label, to_str(n)) }

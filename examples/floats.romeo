@@ -1,0 +1,19 @@
+/// Floating point, comparisons and if-expressions.
+fn average(a: f64, b: f64) -> f64 {
+    (a + b) / 2.0
+}
+
+fn abs(x: f64) -> f64 {
+    if x < 0.0 { -x } else { x }
+}
+
+fn main() needs { Stdio } {
+    let x = 1.5
+    let y = 2.25
+    print("average = " + to_str(average(x, y)))
+    print("product = " + to_str(x * y))
+    print("abs(-7.5) = " + to_str(abs(-7.5)))
+    print("x < y: " + to_str(x < y))
+    print("half = " + to_str(1.0 / 2.0))
+    print(to_str(10.0 / 4.0))
+}

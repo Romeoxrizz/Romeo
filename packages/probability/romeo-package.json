@@ -1,0 +1,6 @@
+{
+  "name": "probability",
+  "version": "1.0.0",
+  "description": "Basic probability calculations",
+  "entry": "src.romeo"
+}

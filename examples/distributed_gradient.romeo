@@ -1,0 +1,29 @@
+use "autodiff"
+
+// Each worker computes the mean gradient of one nonempty shard.
+fn shard_gradient(w: f64, b: f64, start: i32, end: i32, parameter: i32) -> f64 {
+  let tape = ai_tape_new()
+  let weight = ai_var(tape, w)
+  let bias = ai_var(tape, b)
+  let loss = ai_var(tape, 0.0)
+  for i in start..end {
+    let x = (i as f64) / 8.0
+    let input = ai_var(tape, x)
+    let target = ai_var(tape, 2.0 * x + 1.0)
+    let prediction = ai_add(tape, ai_mul(tape, weight, input), bias)
+    loss = ai_add(tape, loss, ai_mse_one(tape, prediction, target))
+  }
+  let scaled = ai_mul(tape, loss, ai_var(tape, 1.0 / ((end - start) as f64)))
+  let ok = ai_backward(tape, scaled)
+  if parameter == 0 { tape.grad[weight] } else { tape.grad[bias] }
+}
+
+fn training_loss(w: f64, b: f64) -> f64 {
+  let loss = 0.0
+  for i in 0..32 {
+    let x = (i as f64) / 8.0
+    let error = w * x + b - (2.0 * x + 1.0)
+    loss += error * error
+  }
+  loss / 32.0
+}

@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "scope": "restricted Romeo subset",
+  "stage2Sha256": "95f2a1bb9e8d78fcfc0d62db478542e784c2e853a7e62f35a58c703cf14c5e25",
+  "stage3Sha256": "95f2a1bb9e8d78fcfc0d62db478542e784c2e853a7e62f35a58c703cf14c5e25",
+  "exampleOutput": "49",
+  "compiler": "cc (GCC) 16.2.1 20260810"
+}

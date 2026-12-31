@@ -1,0 +1,11 @@
+{
+  "platform": "linux",
+  "arch": "x64",
+  "cpu": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+  "node": "v22.23.5",
+  "wasmMs": 1.814752999999996,
+  "nativeProcessMs": 2.9610480000000052,
+  "wasmLoss": 1.3478964992611258e-15,
+  "nativeLoss": 1.3478964992611258e-15,
+  "note": "Wasm measures main only; native includes process startup. Compilation excluded."
+}

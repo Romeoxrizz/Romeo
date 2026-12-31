@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "romeo-lang-bridge"
+version = "1.0.0"
+description = "Python bridge for the Romeo WebAssembly compiler"
+requires-python = ">=3.9"
+
+[tool.setuptools]
+packages = ["romeo_lang"]
+
+[tool.setuptools.package-data]
+romeo_lang = ["csrc/*.cpp", "csrc/*.cu"]
+
+[project.optional-dependencies]
+scale = ["torch>=2.8,<2.9", "transformers==4.57.3", "numpy"]
+speech-bench = ["faster-whisper==1.2.1", "ctranslate2==4.9.5", "av==16.1.0", "numpy", "pyarrow"]
+
+[project.scripts]
+romeo-scale-train = "romeo_lang.scale_train:main"

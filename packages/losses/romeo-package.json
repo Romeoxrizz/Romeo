@@ -1,0 +1,6 @@
+{
+  "name": "losses",
+  "version": "1.0.0",
+  "description": "Regression loss functions",
+  "entry": "src.romeo"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "hashmap",
+  "version": "1.0.0",
+  "entry": "src.romeo",
+  "description": "Growable string-key hash map using a hash trie"
+}

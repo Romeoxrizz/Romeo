@@ -1,0 +1,10 @@
+// Requests and results are JSON strings. Python must be enabled in the host.
+fn py_call(request: str) -> str needs { Host } { host_call("python_call", request) }
+
+fn py_get(value: str, key: str) -> str needs { Host } {
+  host_call("json_get", "{\"value\":" + value + ",\"key\":" + json_quote(key) + "}")
+}
+
+fn py_at(value: str, index: i32) -> str needs { Host } {
+  host_call("json_get", "{\"value\":" + value + ",\"key\":" + to_str(index) + "}")
+}

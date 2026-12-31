@@ -1,0 +1,13 @@
+fn digits_count(n: i32) -> i32 {
+  let x = n
+  let count = 1
+  while x >= 10 { x = x/10 count += 1 }
+  count
+}
+fn digits_last(n: i32) -> i32 { n%10 }
+fn digits_sum(n: i32) -> i32 {
+  let x = n
+  let total = 0
+  while x > 0 { total += x%10 x = x/10 }
+  total
+}

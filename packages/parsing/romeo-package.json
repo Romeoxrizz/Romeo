@@ -1,0 +1,6 @@
+{
+  "name": "parsing",
+  "version": "1.0.0",
+  "description": "Simple decimal digit conversion helpers",
+  "entry": "src.romeo"
+}

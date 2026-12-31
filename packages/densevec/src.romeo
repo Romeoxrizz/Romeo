@@ -1,0 +1,42 @@
+// Contiguous storage, doubled when full. Allocations are retained until exit.
+struct DenseVector<T> { data: DenseBuffer<T>, size: i32, seed: T }
+enum DenseItem<T> { Missing, Present(T) }
+
+fn densevec_new<T>(seed: T) -> DenseVector<T> {
+  DenseVector { data: dense_alloc(seed, 8), size: 0, seed: seed }
+}
+fn densevec_len<T>(v: DenseVector<T>) -> i32 { v.size }
+fn densevec_cap<T>(v: DenseVector<T>) -> i32 { dense_capacity(v.data) }
+
+fn densevec_push<T>(v: DenseVector<T>, value: T) -> bool {
+  let cap = dense_capacity(v.data)
+  if v.size == cap {
+    // Keep doubling within the byte-size limit for eight-byte elements.
+    if cap > 67108863 { return false }
+    let grown = dense_alloc(v.seed, cap * 2)
+    for i in 0..v.size { dense_set(grown, i, dense_get(v.data, i)) }
+    v.data = grown
+  }
+  dense_set(v.data, v.size, value)
+  v.size = v.size + 1
+  true
+}
+
+fn densevec_get<T>(v: DenseVector<T>, index: i32) -> DenseItem<T> {
+  if index < 0 || index >= v.size { DenseItem::Missing }
+  else { DenseItem::Present(dense_get(v.data, index)) }
+}
+
+fn densevec_set<T>(v: DenseVector<T>, index: i32, value: T) -> bool {
+  if index < 0 || index >= v.size { return false }
+  dense_set(v.data, index, value)
+  true
+}
+
+fn densevec_pop<T>(v: DenseVector<T>) -> DenseItem<T> {
+  if v.size == 0 { return DenseItem::Missing }
+  v.size = v.size - 1
+  DenseItem::Present(dense_get(v.data, v.size))
+}
+
+fn densevec_clear<T>(v: DenseVector<T>) { v.size = 0 }

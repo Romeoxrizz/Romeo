@@ -1,0 +1,17 @@
+// Core simulation helpers for ORBITAL: LAST LIGHT.
+fn move_axis(position: f64, direction: f64, seconds: f64, limit: f64) -> f64 {
+    let next = position + direction * seconds * 7.0
+    if next < -limit { -limit }
+    else if next > limit { limit }
+    else { next }
+}
+
+fn advance_enemy(depth: f64, speed: f64, seconds: f64) -> f64 {
+    depth + speed * seconds
+}
+
+fn is_hit(ax: f64, ay: f64, bx: f64, by: f64, radius: f64) -> bool {
+    let dx = ax - bx
+    let dy = ay - by
+    dx * dx + dy * dy < radius * radius
+}

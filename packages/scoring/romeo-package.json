@@ -1,0 +1,6 @@
+{
+  "name": "scoring",
+  "version": "1.0.0",
+  "description": "Game scoring and weighted points",
+  "entry": "src.romeo"
+}

@@ -1,0 +1,71 @@
+// Up to 64 samples with up to 4 features each. A zero width denotes invalid data.
+struct AiDataset {
+  count: i32,
+  width: i32,
+  data: [f64; 256],
+  labels: [f64; 64],
+  order: [i32; 64],
+  cursor: i32
+}
+struct AiBatch {
+  count: i32,
+  width: i32,
+  data: [f64; 64],
+  labels: [f64; 16]
+}
+
+fn ai_dataset_new(count: i32, width: i32) -> AiDataset {
+  let d = AiDataset { count: 0, width: 0, data: [0.0; 256],
+    labels: [0.0; 64], order: [0; 64], cursor: 0 }
+  if count < 1 || count > 64 || width < 1 || width > 4 { return d }
+  d.count = count
+  d.width = width
+  for i in 0..count { d.order[i] = i }
+  d
+}
+
+fn ai_dataset_set(d: AiDataset, row: i32, col: i32, value: f64) -> bool {
+  if row < 0 || row >= d.count || col < 0 || col >= d.width { return false }
+  d.data[row * d.width + col] = value
+  true
+}
+
+fn ai_dataset_label(d: AiDataset, row: i32, label: f64) -> bool {
+  if row < 0 || row >= d.count { return false }
+  d.labels[row] = label
+  true
+}
+
+fn ai_dataset_reset(d: AiDataset) { d.cursor = 0 }
+
+// Fisher-Yates with a reproducible small integer generator.
+fn ai_dataset_shuffle(d: AiDataset, seed: i32) {
+  let s = seed % 32749
+  if s < 0 { s = -s }
+  if s == 0 { s = 1 }
+  let i = d.count - 1
+  while i > 0 {
+    s = (s * 25173 + 13849) % 32749
+    let j = s % (i + 1)
+    let tmp = d.order[i]
+    d.order[i] = d.order[j]
+    d.order[j] = tmp
+    i -= 1
+  }
+  d.cursor = 0
+}
+
+fn ai_dataset_next(d: AiDataset, batch_size: i32) -> AiBatch {
+  let batch = AiBatch { count: 0, width: d.width, data: [0.0; 64], labels: [0.0; 16] }
+  if batch_size < 1 || batch_size > 16 || d.width == 0 { return batch }
+  while batch.count < batch_size && d.cursor < d.count {
+    let row = d.order[d.cursor]
+    for col in 0..d.width {
+      batch.data[batch.count * d.width + col] = d.data[row * d.width + col]
+    }
+    batch.labels[batch.count] = d.labels[row]
+    batch.count = batch.count + 1
+    d.cursor = d.cursor + 1
+  }
+  batch
+}

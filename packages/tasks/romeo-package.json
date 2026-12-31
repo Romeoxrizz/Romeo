@@ -1,0 +1,6 @@
+{
+  "name": "tasks",
+  "version": "1.0.0",
+  "entry": "src.romeo",
+  "description": "Structured worker-thread execution of scalar Romeo Wasm functions"
+}

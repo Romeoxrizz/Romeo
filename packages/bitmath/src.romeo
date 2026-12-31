@@ -1,0 +1,6 @@
+fn bitmath_low_byte(x: i32) -> i32 { x%256 }
+fn bitmath_byte_at(x: i32, position: i32) -> i32 {
+  let value = x
+  for i in 0..position { value = value/256 }
+  value%256
+}

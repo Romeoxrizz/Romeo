@@ -1,0 +1,6 @@
+{
+  "name": "vector3",
+  "version": "1.0.0",
+  "description": "Three dimensional vector operations",
+  "entry": "src.romeo"
+}

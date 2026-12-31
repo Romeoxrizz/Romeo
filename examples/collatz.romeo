@@ -1,0 +1,29 @@
+/// Which number under 30 has the longest Collatz chain?
+fn steps(n: i32) -> i32 {
+    let x = n
+    let s = 0
+    while x != 1 {
+        if x % 2 == 0 {
+            x = x / 2
+        } else {
+            x = 3 * x + 1
+        }
+        s = s + 1
+    }
+    s
+}
+
+fn main() needs { Stdio } {
+    let best_n = 1
+    let best_s = 0
+    let n = 1
+    while n < 30 {
+        let s = steps(n)
+        if s > best_s {
+            best_n = n
+            best_s = s
+        }
+        n = n + 1
+    }
+    print("longest chain under 30: n = " + to_str(best_n) + ", steps = " + to_str(best_s))
+}

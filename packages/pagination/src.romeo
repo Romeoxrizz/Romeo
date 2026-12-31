@@ -1,0 +1,4 @@
+fn pagination_count(items: i32, size: i32) -> i32 {
+  if size <= 0 || items <= 0 { 0 } else { 1 + (items-1)/size }
+}
+fn pagination_offset(page: i32, size: i32) -> i32 { page*size }

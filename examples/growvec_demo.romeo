@@ -1,0 +1,11 @@
+use "growvec"
+
+fn main() needs { Stdio } {
+  let values = grow_new(0)
+  for i in 0..200 { grow_push(values, i) }
+  print(grow_len(values))
+  match grow_get(values, 128) {
+    GrowItem::Present(n) => print(n),
+    GrowItem::Missing => print("missing"),
+  }
+}

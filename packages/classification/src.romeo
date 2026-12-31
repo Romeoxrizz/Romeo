@@ -1,0 +1,8 @@
+fn classification_argmax4(values: [f64; 4]) -> i32 {
+  let best = 0
+  for i in 1..4 { if values[i] > values[best] { best = i } }
+  best
+}
+fn classification_threshold(value: f64, threshold: f64) -> i32 {
+  if value >= threshold { 1 } else { 0 }
+}

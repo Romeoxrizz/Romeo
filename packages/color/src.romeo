@@ -1,0 +1,4 @@
+fn color_rgb(r: i32, g: i32, b: i32) -> i32 { r * 65536 + g * 256 + b }
+fn color_red(rgb: i32) -> i32 { (rgb / 65536) % 256 }
+fn color_green(rgb: i32) -> i32 { (rgb / 256) % 256 }
+fn color_blue(rgb: i32) -> i32 { rgb % 256 }

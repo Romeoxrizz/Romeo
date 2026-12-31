@@ -1,0 +1,97 @@
+{
+  "schema": "romeo-regression@1",
+  "note": "Golden behavior fixtures recorded at 0.5.0 before the semantic refactor. Valid programs must compile, validate as Wasm and print the listed lines. Invalid programs must fail with the listed message, code, line and column.",
+  "valid": [
+    {
+      "name": "hello",
+      "source": "fn main() needs { Stdio } { print(\"Hello, Romeo!\") }",
+      "output": ["Hello, Romeo!"]
+    },
+    {
+      "name": "generic_max",
+      "source": "fn max<T>(a: T, b: T) -> T { if a > b { a } else { b } }\nfn main() needs { Stdio } {\n  print(max(3, 7))\n  print(max(2.5, 1.5))\n  print(max(\"a\", \"banana\"))\n}",
+      "output": ["7", "2.5", "banana"]
+    },
+    {
+      "name": "generic_option",
+      "source": "enum Option<T> { None, Some(T) }\nfn unwrap_or<T>(o: Option<T>, d: T) -> T { match o { Option::Some(v) => v, Option::None => d } }\nfn main() needs { Stdio } {\n  print(unwrap_or(Option::Some(5), 0))\n  print(unwrap_or(Option::<i32>::None, 9))\n}",
+      "output": ["5", "9"]
+    },
+    {
+      "name": "traits",
+      "source": "trait Show { fn show(self) -> str }\nimpl Show for i32 { fn show(self) -> str { \"n=\" + to_str(self) } }\nstruct P { x: i32 }\nimpl Show for P { fn show(self) -> str { \"p\" } }\nfn describe<T: Show>(v: T) -> str { v.show() }\nfn main() needs { Stdio } {\n  print(describe(4))\n  print(describe(P { x: 1 }))\n}",
+      "output": ["n=4", "p"]
+    },
+    {
+      "name": "recursive_generic_list",
+      "source": "enum List<T> { Nil, Cons(T, List<T>) }\nfn sum(xs: List<i32>) -> i32 { match xs { List::Nil => 0, List::Cons(h, t) => h + sum(t) } }\nfn main() needs { Stdio } { print(sum(List::Cons(1, List::Cons(2, List::<i32>::Nil)))) }",
+      "output": ["3"]
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown_variable",
+      "source": "fn main() { let x = coutn }",
+      "line": 1,
+      "col": 21,
+      "code": "E2001",
+      "message": "unknown variable 'coutn'"
+    },
+    {
+      "name": "let_type_mismatch",
+      "source": "fn main() { let x: i32 = \"s\" }",
+      "line": 1,
+      "col": 13,
+      "code": "E3001",
+      "message": "let 'x' is declared i32 but its value has type str"
+    },
+    {
+      "name": "missing_effect",
+      "source": "fn f() { print(1) }\nfn main() { }",
+      "line": 1,
+      "col": 10,
+      "code": "E4001",
+      "message": "fn 'f' uses effect 'Stdio' (via 'print') but does not declare it"
+    },
+    {
+      "name": "missing_trait_method",
+      "source": "struct P { x: i32 }\ntrait T { fn f(self) -> i32 }\nimpl T for P { }\nfn main() { }",
+      "line": 3,
+      "col": 1,
+      "code": "E3002",
+      "message": "impl of trait 'T' for 'P' is missing method 'f'"
+    },
+    {
+      "name": "unmet_bound",
+      "source": "trait T { fn f(self) -> i32 }\nfn g<U: T>(x: U) -> i32 { x.f() }\nfn main() { let n = g(1) }",
+      "line": 3,
+      "col": 21,
+      "code": "E3002",
+      "message": "type 'i32' does not implement trait 'T'"
+    },
+    {
+      "name": "non_exhaustive_match",
+      "source": "enum E { A, B }\nfn main() { let e = E::A\n  match e { E::A => print(1) } }",
+      "line": 3,
+      "col": 3,
+      "code": "E5001",
+      "message": "match on E is not exhaustive; missing: B"
+    },
+    {
+      "name": "syntax_error",
+      "source": "fn main( { }",
+      "line": 1,
+      "col": 10,
+      "code": "E1001",
+      "message": "expected parameter name"
+    },
+    {
+      "name": "const_division_by_zero",
+      "source": "const X = 1 / 0\nfn main() { }",
+      "line": 1,
+      "col": 13,
+      "code": "E6001",
+      "message": "division by zero in constant expression"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+// These calls require the Node createParallelWasmHost runtime adapter.
+// Signature syntax is comma-separated scalar parameter types followed by ->result.
+fn tasks_spawn(entry: str, signature: str, args_json: str) -> i32 needs { Host, Task } {
+  let payload = "{\"entry\":" + json_quote(entry) + ",\"signature\":" + json_quote(signature) + ",\"args\":" + args_json + "}"
+  parse_i32(host_call("task_spawn", payload))
+}
+
+fn tasks_join(handle: i32) -> str needs { Host, Task } {
+  host_call("task_join", "{\"handle\":" + to_str(handle) + "}")
+}
+
+fn tasks_spawn_i32(entry: str, argument: i32) -> i32 needs { Host, Task } {
+  tasks_spawn(entry, "i32->i32", "[" + to_str(argument) + "]")
+}
+
+fn tasks_join_i32(handle: i32) -> i32 needs { Host, Task } {
+  parse_i32(tasks_join(handle))
+}
+
+fn tasks_join_f64(handle: i32) -> f64 needs { Host, Task } {
+  parse_f64(tasks_join(handle))
+}
+
+fn tasks_join_bool(handle: i32) -> bool needs { Host, Task } {
+  parse_bool(tasks_join(handle))
+}
+
+fn tasks_join_str(handle: i32) -> str needs { Host, Task } {
+  json_unquote(tasks_join(handle))
+}
+
+fn tasks_join_void(handle: i32) needs { Host, Task } {
+  let ignored = tasks_join(handle)
+}
+
+fn tasks_cancel(handle: i32) -> bool needs { Host, Task } {
+  parse_bool(host_call("task_cancel", "{\"handle\":" + to_str(handle) + "}"))
+}
+
+fn tasks_wait_all() -> i32 needs { Host, Task } {
+  parse_i32(host_call("task_wait_all", "null"))
+}

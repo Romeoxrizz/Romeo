@@ -1,0 +1,98 @@
+// Growable string-key map. Five hexadecimal hash digits select trie branches.
+// Equal hashes share a collision chain. Keys are compared as UTF-8 bytes.
+enum HashNode<V> { Empty, Branch(HashBranch<V>), Leaf(HashLeaf<V>) }
+struct HashBranch<V> { children: [HashNode<V>; 16] }
+struct HashLeaf<V> { key: str, value: V, next: HashNode<V> }
+struct HashMap<V> { root: HashNode<V>, size: i32 }
+enum HashValue<V> { Missing, Found(V) }
+
+fn hash_new<V>(type_witness: V) -> HashMap<V> {
+  HashMap { root: HashNode::Empty, size: 0 }
+}
+
+fn hash_string(key: str) -> i32 {
+  let h = 0
+  for i in 0..len(key) { h = (h * 31 + key[i] + 1) % 1000003 }
+  h
+}
+
+fn hash_find<V>(node: HashNode<V>, key: str, hash: i32, divisor: i32) -> HashValue<V> {
+  match node {
+    HashNode::Empty => HashValue::Missing,
+    HashNode::Branch(branch) => hash_find(branch.children[(hash / divisor) % 16], key, hash, divisor / 16),
+    HashNode::Leaf(leaf) => {
+      if leaf.key == key { return HashValue::Found(leaf.value) }
+      hash_find(leaf.next, key, hash, 0)
+    },
+  }
+}
+
+fn hash_insert<V>(node: HashNode<V>, key: str, value: V, hash: i32, divisor: i32) -> HashNode<V> {
+  if divisor == 0 {
+    match node {
+      HashNode::Leaf(leaf) => {
+        if leaf.key == key {
+          leaf.value = value
+        } else {
+          leaf.next = hash_insert(leaf.next, key, value, hash, 0)
+        }
+        return node
+      },
+      _ => { },
+    }
+    return HashNode::Leaf(HashLeaf { key: key, value: value, next: node })
+  }
+  let branch = match node {
+    HashNode::Branch(b) => b,
+    _ => HashBranch { children: [HashNode::<V>::Empty; 16] },
+  }
+  let index = (hash / divisor) % 16
+  branch.children[index] = hash_insert(branch.children[index], key, value, hash, divisor / 16)
+  HashNode::Branch(branch)
+}
+
+fn hash_erase<V>(node: HashNode<V>, key: str, hash: i32, divisor: i32) -> HashNode<V> {
+  match node {
+    HashNode::Empty => node,
+    HashNode::Branch(branch) => {
+      let index = (hash / divisor) % 16
+      branch.children[index] = hash_erase(branch.children[index], key, hash, divisor / 16)
+      node
+    },
+    HashNode::Leaf(leaf) => {
+      if leaf.key == key { return leaf.next }
+      leaf.next = hash_erase(leaf.next, key, hash, 0)
+      node
+    },
+  }
+}
+
+fn hash_len<V>(map: HashMap<V>) -> i32 { map.size }
+fn hash_get<V>(map: HashMap<V>, key: str) -> HashValue<V> {
+  hash_find(map.root, key, hash_string(key), 65536)
+}
+
+// Returns true for a new key and false for replacement.
+fn hash_put<V>(map: HashMap<V>, key: str, value: V) -> bool {
+  let h = hash_string(key)
+  let fresh = match hash_find(map.root, key, h, 65536) {
+    HashValue::Missing => true,
+    HashValue::Found(old) => false,
+  }
+  map.root = hash_insert(map.root, key, value, h, 65536)
+  if fresh { map.size = map.size + 1 }
+  fresh
+}
+
+fn hash_remove<V>(map: HashMap<V>, key: str) -> bool {
+  let h = hash_string(key)
+  let found = match hash_find(map.root, key, h, 65536) {
+    HashValue::Missing => false,
+    HashValue::Found(old) => true,
+  }
+  if found {
+    map.root = hash_erase(map.root, key, h, 65536)
+    map.size = map.size - 1
+  }
+  found
+}

@@ -1,0 +1,6 @@
+{
+  "name": "approx",
+  "version": "1.0.0",
+  "description": "Floating point comparison helpers",
+  "entry": "src.romeo"
+}

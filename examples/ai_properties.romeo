@@ -1,0 +1,9 @@
+use "autodiff"
+
+fn prop_square_gradient(value: i32) -> bool {
+  let tape = ai_tape_new()
+  let x = ai_var(tape, value as f64)
+  let y = ai_mul(tape, x, x)
+  let ok = ai_backward(tape, y)
+  ok && tape.grad[x] == 2.0 * (value as f64)
+}

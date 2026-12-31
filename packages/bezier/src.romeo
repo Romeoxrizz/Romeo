@@ -1,0 +1,8 @@
+fn bezier_quadratic(a: f64, b: f64, c: f64, t: f64) -> f64 {
+  let u = 1.0-t
+  u*u*a + 2.0*u*t*b + t*t*c
+}
+fn bezier_cubic(a: f64, b: f64, c: f64, d: f64, t: f64) -> f64 {
+  let u = 1.0-t
+  u*u*u*a + 3.0*u*u*t*b + 3.0*u*t*t*c + t*t*t*d
+}

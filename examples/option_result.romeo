@@ -1,0 +1,60 @@
+/// Generic data types: Option<T>, Result<T, E>, a generic Box<T> and a recursive List<T>.
+/// Run with:  romeo run examples/option_result.romeo
+
+struct Box<T> { value: T }
+
+enum Option<T> { None, Some(T) }
+enum Result<T, E> { Ok(T), Err(E) }
+enum List<T> { Nil, Cons(T, List<T>) }
+
+/// Return the value in an Option, or a fallback of the same type.
+fn unwrap_or<T>(opt: Option<T>, fallback: T) -> T {
+    match opt {
+        Option::Some(v) => v,
+        Option::None => fallback,
+    }
+}
+
+/// Divide safely: the return type lets Result::Err infer its missing type parameter.
+fn safe_div(a: i32, b: i32) -> Result<i32, str> {
+    if b == 0 { Result::Err("division by zero") } else { Result::Ok(a / b) }
+}
+
+/// Sum a generic list (addition is checked at each concrete instantiation).
+fn sum_list<T>(xs: List<T>, zero: T) -> T {
+    match xs {
+        List::Nil => zero,
+        List::Cons(head, tail) => head + sum_list(tail, zero),
+    }
+}
+
+fn main() needs { Stdio } {
+    let number = Box { value: 42 }
+    print(number.value)
+    let word = Box { value: "Romeo" }
+    print(word.value)
+
+    let some = Option::Some(10)
+    let none = Option::<i32>::None
+    print(unwrap_or(some, 0))
+    print(unwrap_or(none, -1))
+
+    match safe_div(10, 2) {
+        Result::Ok(v) => print(v),
+        Result::Err(e) => print(e),
+    }
+    match safe_div(1, 0) {
+        Result::Ok(v) => print(v),
+        Result::Err(e) => print(e),
+    }
+
+    let ints = List::Cons(1, List::Cons(2, List::Cons(3, List::<i32>::Nil)))
+    print(sum_list(ints, 0))
+
+    // A nullary variant takes its type from a let annotation.
+    let pending: Option<str> = Option::None
+    match pending {
+        Option::Some(s) => print(s),
+        Option::None => print("pending"),
+    }
+}

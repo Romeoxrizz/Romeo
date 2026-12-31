@@ -1,0 +1,6 @@
+{
+  "name": "matrix3",
+  "version": "1.0.0",
+  "description": "Three by three matrices in row-major arrays",
+  "entry": "src.romeo"
+}

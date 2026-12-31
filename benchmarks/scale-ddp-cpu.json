@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "ranks": 2,
+  "device": "cpu",
+  "strategy": "ddp",
+  "steps": 5,
+  "resume_at": 3,
+  "max_model_difference": 0.0,
+  "rng_equal": true,
+  "position_equal": true,
+  "torch": "2.8.0+cpu"
+}

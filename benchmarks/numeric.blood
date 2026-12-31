@@ -1,0 +1,63 @@
+namespace fair
+
+fn sum(n: u64) -> u64 {
+    let i = 0u64
+    let total = 0u64
+    while i < n {
+        total = total.wrapping_add(i % 97u64)
+        i += 1u64
+    }
+    total
+}
+
+fn fib(n: u64) -> u64 {
+    let a = 0u64
+    let b = 1u64
+    let i = 0u64
+    while i < n {
+        let next = (a + b) % 1000003u64
+        a = b
+        b = next
+        i += 1u64
+    }
+    a
+}
+
+fn gcd(a0: u64, b0: u64) -> u64 {
+    let a = a0
+    let b = b0
+    while b != 0u64 {
+        let next = a % b
+        a = b
+        b = next
+    }
+    a
+}
+
+fn gcd_sum(n: u64) -> u64 {
+    let i = 1u64
+    let total = 0u64
+    while i <= n {
+        total = total.wrapping_add(gcd(i, 97u64))
+        i += 1u64
+    }
+    total
+}
+
+pub fn bench_sum(mut b: std.perf.Bencher) -> u64 {
+    let acc = 0u64
+    while b.step() { acc = acc.wrapping_add(sum(1000000u64)) }
+    acc
+}
+
+pub fn bench_fib(mut b: std.perf.Bencher) -> u64 {
+    let acc = 0u64
+    while b.step() { acc = acc.wrapping_add(fib(1000000u64)) }
+    acc
+}
+
+pub fn bench_gcd(mut b: std.perf.Bencher) -> u64 {
+    let acc = 0u64
+    while b.step() { acc = acc.wrapping_add(gcd_sum(100000u64)) }
+    acc
+}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Romeo game starter</title>
+<h1>Romeo game starter</h1>
+<p>Use the left and right arrow keys to move.</p>
+<canvas id="game" width="640" height="240"></canvas>
+<script type="module">
+import { loadRomeo } from './module.mjs'
+const game = await loadRomeo()
+const canvas = document.getElementById('game')
+const ctx = canvas.getContext('2d')
+const keys = new Set()
+addEventListener('keydown', e => { keys.add(e.key); if (e.key.startsWith('Arrow')) e.preventDefault() })
+addEventListener('keyup', e => keys.delete(e.key))
+addEventListener('blur', () => keys.clear())
+let x = 300, previous
+function frame(time) {
+  const dt = previous === undefined ? 0 : Math.min((time - previous) / 1000, 0.05)
+  previous = time
+  x = game.game_step(x, Number(keys.has('ArrowRight')) - Number(keys.has('ArrowLeft')), dt)
+  ctx.fillStyle = '#16233b'; ctx.fillRect(0, 0, 640, 240)
+  ctx.fillStyle = '#6ce1bd'; ctx.fillRect(x, 100, 40, 40)
+  requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+</script>
+</html>

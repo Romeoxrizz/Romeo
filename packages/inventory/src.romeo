@@ -1,0 +1,3 @@
+fn inventory_remaining(stock: i32, sold: i32) -> i32 { stock-sold }
+fn inventory_value(count: i32, unit_price: f64) -> f64 { (count as f64)*unit_price }
+fn inventory_reorder(stock: i32, threshold: i32) -> bool { stock <= threshold }

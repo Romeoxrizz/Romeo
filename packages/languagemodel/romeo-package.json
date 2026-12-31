@@ -1,0 +1,6 @@
+{
+  "name": "languagemodel",
+  "version": "1.0.0",
+  "description": "Causal transformer training and generation through the CPU host",
+  "entry": "src.romeo"
+}

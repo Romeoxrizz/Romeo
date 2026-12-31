@@ -1,0 +1,49 @@
+// Insertion-ordered map with capacity 64. Key lookup uses equality and a linear scan.
+struct MapEntry<K, V> { key: K, value: V }
+struct OrderedMap<K, V> { entries: [MapEntry<K, V>; 64], size: i32 }
+enum MapValue<V> { Absent, Found(V) }
+
+fn map_new<K, V>(key_seed: K, value_seed: V) -> OrderedMap<K, V> {
+  OrderedMap { entries: [MapEntry { key: key_seed, value: value_seed }; 64], size: 0 }
+}
+
+fn map_len<K, V>(m: OrderedMap<K, V>) -> i32 { m.size }
+
+fn map_index<K, V>(m: OrderedMap<K, V>, key: K) -> i32 {
+  let i = 0
+  while i < m.size {
+    if m.entries[i].key == key { return i }
+    i += 1
+  }
+  -1
+}
+
+fn map_get<K, V>(m: OrderedMap<K, V>, key: K) -> MapValue<V> {
+  let index = map_index(m, key)
+  if index < 0 { MapValue::Absent } else { MapValue::Found(m.entries[index].value) }
+}
+
+// Replacing an existing key succeeds even when the map is full.
+fn map_put<K, V>(m: OrderedMap<K, V>, key: K, value: V) -> bool {
+  let index = map_index(m, key)
+  if index >= 0 {
+    m.entries[index] = MapEntry { key: key, value: value }
+    return true
+  }
+  if m.size == 64 { return false }
+  m.entries[m.size] = MapEntry { key: key, value: value }
+  m.size = m.size + 1
+  true
+}
+
+fn map_remove<K, V>(m: OrderedMap<K, V>, key: K) -> bool {
+  let index = map_index(m, key)
+  if index < 0 { return false }
+  let i = index
+  while i + 1 < m.size {
+    m.entries[i] = m.entries[i + 1]
+    i += 1
+  }
+  m.size = m.size - 1
+  true
+}

@@ -1,0 +1,8 @@
+fn signal_ema(previous: f64, sample: f64, alpha: f64) -> f64 {
+  alpha*sample + (1.0-alpha)*previous
+}
+fn signal_energy4(samples: [f64; 4]) -> f64 {
+  let sum = 0.0
+  for i in 0..4 { sum += samples[i]*samples[i] }
+  sum
+}

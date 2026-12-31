@@ -1,0 +1,63 @@
+// Bounded, reference-semantic collections. Capacity is 64 elements.
+// The seed initializes storage and does not count as an inserted element.
+enum CollectionItem<T> { Empty, Item(T) }
+
+struct Vector<T> { data: [T; 64], size: i32 }
+struct RingQueue<T> { data: [T; 64], head: i32, size: i32 }
+
+fn vector_new<T>(seed: T) -> Vector<T> {
+  Vector { data: [seed; 64], size: 0 }
+}
+
+fn vector_len<T>(v: Vector<T>) -> i32 { v.size }
+fn vector_capacity<T>(v: Vector<T>) -> i32 { 64 }
+fn vector_empty<T>(v: Vector<T>) -> bool { v.size == 0 }
+
+fn vector_push<T>(v: Vector<T>, value: T) -> bool {
+  if v.size == 64 { return false }
+  v.data[v.size] = value
+  v.size = v.size + 1
+  true
+}
+
+fn vector_get<T>(v: Vector<T>, index: i32) -> CollectionItem<T> {
+  if index < 0 || index >= v.size { return CollectionItem::Empty }
+  CollectionItem::Item(v.data[index])
+}
+
+fn vector_set<T>(v: Vector<T>, index: i32, value: T) -> bool {
+  if index < 0 || index >= v.size { return false }
+  v.data[index] = value
+  true
+}
+
+// Pop also implements stack removal in last-in, first-out order.
+fn vector_pop<T>(v: Vector<T>) -> CollectionItem<T> {
+  if v.size == 0 { return CollectionItem::Empty }
+  v.size = v.size - 1
+  CollectionItem::Item(v.data[v.size])
+}
+
+fn vector_clear<T>(v: Vector<T>) { v.size = 0 }
+
+fn queue_new<T>(seed: T) -> RingQueue<T> {
+  RingQueue { data: [seed; 64], head: 0, size: 0 }
+}
+
+fn queue_len<T>(q: RingQueue<T>) -> i32 { q.size }
+fn queue_empty<T>(q: RingQueue<T>) -> bool { q.size == 0 }
+
+fn queue_push<T>(q: RingQueue<T>, value: T) -> bool {
+  if q.size == 64 { return false }
+  q.data[(q.head + q.size) % 64] = value
+  q.size = q.size + 1
+  true
+}
+
+fn queue_pop<T>(q: RingQueue<T>) -> CollectionItem<T> {
+  if q.size == 0 { return CollectionItem::Empty }
+  let value = q.data[q.head]
+  q.head = (q.head + 1) % 64
+  q.size = q.size - 1
+  CollectionItem::Item(value)
+}

@@ -1,0 +1,4 @@
+fn filters_mean4(samples: [f64; 4]) -> f64 {
+  (samples[0]+samples[1]+samples[2]+samples[3])/4.0
+}
+fn filters_difference(current: f64, previous: f64) -> f64 { current-previous }

@@ -1,0 +1,17 @@
+/// Strings: literals, escapes, concatenation, equality and length.
+fn greet(name: str) -> str {
+    "Hello, " + name + "!"
+}
+
+fn main() needs { Stdio } {
+    let who = "Romeo"
+    let msg = greet(who)
+    print(msg)
+    print("length of msg = " + to_str(len(msg)))
+    print("two plus two: " + to_str(2 + 2))
+    print("same? " + to_str(who == "Romeo"))
+    print("not same? " + to_str(who != "Juliet"))
+    print("line one\nline two\tindented")
+    print("quote: \" and backslash: \\")
+    print("empty length = " + to_str(len("")))
+}

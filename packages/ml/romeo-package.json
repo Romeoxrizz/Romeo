@@ -1,0 +1,6 @@
+{
+  "name": "ml",
+  "version": "1.0.0",
+  "entry": "src.romeo",
+  "description": "Machine learning inference and loss helpers"
+}

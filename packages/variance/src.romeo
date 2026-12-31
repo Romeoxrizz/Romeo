@@ -1,0 +1,7 @@
+fn variance_mean4(a: [f64; 4]) -> f64 { (a[0]+a[1]+a[2]+a[3])/4.0 }
+fn variance_population4(a: [f64; 4]) -> f64 {
+  let mean = variance_mean4(a)
+  let sum = 0.0
+  for i in 0..4 { let d = a[i]-mean sum += d*d }
+  sum/4.0
+}

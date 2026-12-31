@@ -1,0 +1,90 @@
+// Reverse-mode differentiation. Node IDs belong to one tape and become
+// invalid after reset. A failed allocation or invalid input returns -1.
+struct AiTape {
+  used: i32,
+  value: [f64; 512],
+  grad: [f64; 512],
+  op: [i32; 512],
+  left: [i32; 512],
+  right: [i32; 512],
+}
+
+fn ai_tape_new() -> AiTape {
+  AiTape { used: 0, value: [0.0; 512], grad: [0.0; 512],
+    op: [0; 512], left: [0; 512], right: [0; 512] }
+}
+
+fn ai_tape_reset(t: AiTape) { t.used = 0 }
+fn ai_valid(t: AiTape, n: i32) -> bool { n >= 0 && n < t.used }
+
+fn ai_node(t: AiTape, value: f64, op: i32, left: i32, right: i32) -> i32 {
+  if t.used >= 512 { return -1 }
+  let n = t.used
+  t.used = t.used + 1
+  t.value[n] = value
+  t.grad[n] = 0.0
+  t.op[n] = op
+  t.left[n] = left
+  t.right[n] = right
+  n
+}
+
+fn ai_var(t: AiTape, value: f64) -> i32 { ai_node(t, value, 0, -1, -1) }
+
+fn ai_add(t: AiTape, a: i32, b: i32) -> i32 {
+  if !ai_valid(t, a) || !ai_valid(t, b) { return -1 }
+  ai_node(t, t.value[a] + t.value[b], 1, a, b)
+}
+
+fn ai_mul(t: AiTape, a: i32, b: i32) -> i32 {
+  if !ai_valid(t, a) || !ai_valid(t, b) { return -1 }
+  ai_node(t, t.value[a] * t.value[b], 2, a, b)
+}
+
+fn ai_relu(t: AiTape, a: i32) -> i32 {
+  if !ai_valid(t, a) { return -1 }
+  let v = t.value[a]
+  if v < 0.0 { v = 0.0 }
+  ai_node(t, v, 3, a, -1)
+}
+
+fn ai_sub(t: AiTape, a: i32, b: i32) -> i32 {
+  let neg = ai_var(t, -1.0)
+  ai_add(t, a, ai_mul(t, neg, b))
+}
+
+fn ai_mse_one(t: AiTape, prediction: i32, target: i32) -> i32 {
+  let delta = ai_sub(t, prediction, target)
+  ai_mul(t, delta, delta)
+}
+
+fn ai_backward(t: AiTape, loss: i32) -> bool {
+  if !ai_valid(t, loss) { return false }
+  for n in 0..t.used { t.grad[n] = 0.0 }
+  t.grad[loss] = 1.0
+  let n = loss
+  while n >= 0 {
+    let a = t.left[n]
+    let b = t.right[n]
+    let g = t.grad[n]
+    if t.op[n] == 1 {
+      t.grad[a] = t.grad[a] + g
+      t.grad[b] = t.grad[b] + g
+    }
+    if t.op[n] == 2 {
+      t.grad[a] = t.grad[a] + g * t.value[b]
+      t.grad[b] = t.grad[b] + g * t.value[a]
+    }
+    if t.op[n] == 3 {
+      if t.value[a] > 0.0 { t.grad[a] = t.grad[a] + g }
+    }
+    n -= 1
+  }
+  true
+}
+
+fn ai_sgd(t: AiTape, parameter: i32, rate: f64) -> bool {
+  if !ai_valid(t, parameter) { return false }
+  t.value[parameter] = t.value[parameter] - rate * t.grad[parameter]
+  true
+}

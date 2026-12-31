@@ -1,0 +1,10 @@
+fn vectors4_add(a: [f64; 4], b: [f64; 4]) -> [f64; 4] {
+  let out = [0.0; 4]
+  for i in 0..4 { out[i] = a[i]+b[i] }
+  out
+}
+fn vectors4_scale(a: [f64; 4], scale: f64) -> [f64; 4] {
+  let out = [0.0; 4]
+  for i in 0..4 { out[i] = a[i]*scale }
+  out
+}

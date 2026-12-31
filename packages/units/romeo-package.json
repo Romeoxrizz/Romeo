@@ -1,0 +1,6 @@
+{
+  "name": "units",
+  "version": "1.0.0",
+  "entry": "src.romeo",
+  "description": "Temperature and distance conversions"
+}

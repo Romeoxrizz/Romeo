@@ -1,0 +1,6 @@
+{
+  "name": "strings",
+  "version": "1.0.0",
+  "description": "Byte-oriented string helpers",
+  "entry": "src.romeo"
+}

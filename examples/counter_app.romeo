@@ -1,0 +1,28 @@
+#!romeo indent
+def app_title() -> str:
+    'Romeo Counter'
+
+def app_initial() -> i32:
+    0
+
+def app_label(state: i32) -> str:
+    'Count: ' + to_str(state)
+
+def app_button_count() -> i32:
+    3
+
+def app_button_label(action: i32) -> str:
+    if action == 0:
+        'Subtract'
+    elif action == 1:
+        'Add'
+    else:
+        'Reset'
+
+def app_action(state: i32, action: i32) -> i32:
+    if action == 0:
+        state - 1
+    elif action == 1:
+        state + 1
+    else:
+        0

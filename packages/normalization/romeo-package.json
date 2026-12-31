@@ -1,0 +1,6 @@
+{
+  "name": "normalization",
+  "version": "1.0.0",
+  "description": "Numeric normalization",
+  "entry": "src.romeo"
+}

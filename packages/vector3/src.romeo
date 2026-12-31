@@ -1,0 +1,7 @@
+struct Vec3 { x: f64, y: f64, z: f64 }
+fn vec3_add(a: Vec3, b: Vec3) -> Vec3 { Vec3 { x: a.x+b.x, y: a.y+b.y, z: a.z+b.z } }
+fn vec3_dot(a: Vec3, b: Vec3) -> f64 { a.x*b.x + a.y*b.y + a.z*b.z }
+fn vec3_cross(a: Vec3, b: Vec3) -> Vec3 {
+  Vec3 { x: a.y*b.z-a.z*b.y, y: a.z*b.x-a.x*b.z, z: a.x*b.y-a.y*b.x }
+}
+fn vec3_scale(a: Vec3, s: f64) -> Vec3 { Vec3 { x: a.x*s, y: a.y*s, z: a.z*s } }

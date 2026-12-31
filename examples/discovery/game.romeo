@@ -1,0 +1,8 @@
+def game_step(position: f64, direction: f64, seconds: f64) -> f64:
+    let next = position + direction * seconds * 220.0
+    if next < 0.0:
+        0.0
+    elif next > 600.0:
+        600.0
+    else:
+        next

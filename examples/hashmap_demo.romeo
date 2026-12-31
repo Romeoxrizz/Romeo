@@ -1,0 +1,13 @@
+use "hashmap"
+
+fn main() needs { Stdio } {
+  let scores = hash_new(0)
+  let added = hash_put(scores, "Ada", 42)
+  let replaced = hash_put(scores, "Ada", 45)
+  if added && !replaced {
+    match hash_get(scores, "Ada") {
+      HashValue::Found(value) => print(value),
+      HashValue::Missing => print("missing"),
+    }
+  }
+}

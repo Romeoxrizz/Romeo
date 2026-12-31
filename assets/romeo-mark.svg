@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">Romeo mark</title>
+  <desc id="desc">An ivory R inside a teal orbital ring on a midnight blue field.</desc>
+  <defs>
+    <linearGradient id="ring" x1="32" y1="32" x2="224" y2="224" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#67e8d2"/>
+      <stop offset="1" stop-color="#6a8cff"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="#101827"/>
+  <ellipse cx="128" cy="128" rx="91" ry="53" transform="rotate(-35 128 128)" fill="none" stroke="url(#ring)" stroke-width="8"/>
+  <path d="M88 194V62h56c35 0 54 18 54 47 0 23-12 39-33 45l43 40h-38l-39-37h-10v37H88Zm33-66h21c17 0 25-6 25-19s-8-19-25-19h-21v38Z" fill="#f2f5ff"/>
+  <circle cx="206" cy="66" r="12" fill="#f7bd5b"/>
+</svg>

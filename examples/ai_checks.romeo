@@ -1,0 +1,89 @@
+use "aitensor"
+use "autodiff"
+
+fn test_gradients() -> bool {
+  let t = ai_tape_new()
+  let x = ai_var(t, 3.0)
+  let y = ai_mul(t, x, x)
+  let ok = ai_backward(t, y)
+  ok && t.value[y] == 9.0 && t.grad[x] == 6.0
+}
+
+fn test_relu_gradient() -> bool {
+  let t = ai_tape_new()
+  let x = ai_var(t, -2.0)
+  let y = ai_relu(t, x)
+  let ok = ai_backward(t, y)
+  ok && t.grad[x] == 0.0
+}
+
+fn test_tensor_product() -> bool {
+  let a = ai_tensor_new(2, [2, 2, 0, 0])
+  let b = ai_tensor_new(2, [2, 2, 0, 0])
+  a.data[0] = 1.0
+  a.data[1] = 2.0
+  a.data[2] = 3.0
+  a.data[3] = 4.0
+  b.data[0] = 2.0
+  b.data[3] = 2.0
+  let c = ai_tensor_matmul(a, b)
+  c.rank == 2 && c.size == 4 && c.data[0] == 2.0 && c.data[3] == 8.0
+}
+
+fn test_invalid_shape() -> bool {
+  let a = ai_tensor_new(2, [256, 256, 0, 0])
+  a.rank == 0
+}
+
+use "aidata"
+
+fn test_dataset_batches() -> bool {
+  let d = ai_dataset_new(3, 2)
+  let ok = ai_dataset_set(d, 0, 1, 4.0)
+  let label_ok = ai_dataset_label(d, 0, 7.0)
+  let a = ai_dataset_next(d, 2)
+  let b = ai_dataset_next(d, 2)
+  let c = ai_dataset_next(d, 2)
+  ok && label_ok && a.count == 2 && a.data[1] == 4.0 &&
+    a.labels[0] == 7.0 && b.count == 1 && c.count == 0
+}
+
+fn test_dataset_shuffle() -> bool {
+  let a = ai_dataset_new(8, 1)
+  let b = ai_dataset_new(8, 1)
+  ai_dataset_shuffle(a, 42)
+  ai_dataset_shuffle(b, 42)
+  let same = true
+  for i in 0..8 {
+    if a.order[i] != b.order[i] { same = false }
+  }
+  same
+}
+
+use "aidense"
+
+fn test_dense_forward_backward() -> bool {
+  let t = ai_tape_new()
+  let x = ai_var(t, 3.0)
+  let w = ai_var(t, 2.0)
+  let b = ai_var(t, 1.0)
+  let input = ai_vector(1)
+  input.nodes[0] = x
+  let weights = [-1; 16]
+  let biases = [-1; 4]
+  weights[0] = w
+  biases[0] = b
+  let result = ai_dense(t, input, weights, biases, 1, false)
+  let y = result.nodes[0]
+  let ok = ai_backward(t, y)
+  ok && t.value[y] == 7.0 && t.grad[w] == 3.0 && t.grad[b] == 1.0 && t.grad[x] == 2.0
+}
+
+fn test_tensor_reshape() -> bool {
+  let a = ai_tensor_new(1, [4, 0, 0, 0])
+  a.data[0] = -2.0
+  a.data[1] = 3.0
+  let b = ai_tensor_reshape(a, 2, [2, 2, 0, 0])
+  let c = ai_tensor_relu(b)
+  b.rank == 2 && ai_tensor_sum(c) == 3.0
+}

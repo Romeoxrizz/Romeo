@@ -1,0 +1,37 @@
+use "autodiff"
+
+// One state per trainable parameter. Bias correction uses running beta powers.
+struct AiAdam { m: f64, v: f64, beta1_power: f64, beta2_power: f64 }
+
+fn ai_adam_new() -> AiAdam {
+  AiAdam { m: 0.0, v: 0.0, beta1_power: 1.0, beta2_power: 1.0 }
+}
+
+fn ai_sqrt(x: f64) -> f64 {
+  if x <= 0.0 { return 0.0 }
+  let y = 1.0
+  if x > 1.0 { y = x }
+  for i in 0..64 { y = 0.5 * (y + x / y) }
+  y
+}
+
+fn ai_adam_step(t: AiTape, parameter: i32, state: AiAdam, rate: f64) -> bool {
+  if !ai_valid(t, parameter) || rate <= 0.0 { return false }
+  let g = t.grad[parameter]
+  state.m = 0.9 * state.m + 0.1 * g
+  state.v = 0.999 * state.v + 0.001 * g * g
+  state.beta1_power = state.beta1_power * 0.9
+  state.beta2_power = state.beta2_power * 0.999
+  let m = state.m / (1.0 - state.beta1_power)
+  let v = state.v / (1.0 - state.beta2_power)
+  t.value[parameter] = t.value[parameter] - rate * m / (ai_sqrt(v) + 0.00000001)
+  true
+}
+
+fn ai_adamw_step(t: AiTape, parameter: i32, state: AiAdam, rate: f64, decay: f64) -> bool {
+  if !ai_valid(t, parameter) || rate <= 0.0 || decay < 0.0 { return false }
+  let old = t.value[parameter]
+  let ok = ai_adam_step(t, parameter, state, rate)
+  t.value[parameter] = t.value[parameter] - rate * decay * old
+  ok
+}

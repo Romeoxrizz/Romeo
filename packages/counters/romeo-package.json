@@ -1,0 +1,6 @@
+{
+  "name": "counters",
+  "version": "1.0.0",
+  "entry": "src.romeo",
+  "description": "Array counts and sums"
+}

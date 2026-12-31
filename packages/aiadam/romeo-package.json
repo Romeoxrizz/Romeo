@@ -1,0 +1,6 @@
+{
+  "name": "aiadam",
+  "version": "1.0.0",
+  "description": "Adam updates for trainable scalar parameters",
+  "entry": "src.romeo"
+}

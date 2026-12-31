@@ -1,0 +1,2 @@
+fn bits_is_even(x: i32) -> bool { x % 2 == 0 }
+fn bits_is_odd(x: i32) -> bool { x % 2 != 0 }

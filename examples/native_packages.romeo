@@ -1,0 +1,5 @@
+#!romeo indent
+use "math"
+
+def main() needs Stdio:
+    print(math_gcd(48, 18))

@@ -1,0 +1,8 @@
+{
+  "workload": "prime count up to 200000",
+  "method": "10 paired randomized runs, 5 samples each after 3 warmup runs",
+  "median_ms": {
+    "2.9": 17.993,
+    "2.10": 17.097
+  }
+}

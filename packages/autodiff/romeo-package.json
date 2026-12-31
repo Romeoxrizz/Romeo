@@ -1,0 +1,6 @@
+{
+  "name": "autodiff",
+  "version": "1.0.0",
+  "description": "Reverse-mode scalar differentiation tape",
+  "entry": "src.romeo"
+}

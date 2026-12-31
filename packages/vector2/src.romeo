@@ -1,0 +1,5 @@
+struct Vec2 { x: f64, y: f64 }
+fn vec2_add(a: Vec2, b: Vec2) -> Vec2 { Vec2 { x: a.x + b.x, y: a.y + b.y } }
+fn vec2_scale(a: Vec2, k: f64) -> Vec2 { Vec2 { x: a.x * k, y: a.y * k } }
+fn vec2_dot(a: Vec2, b: Vec2) -> f64 { a.x * b.x + a.y * b.y }
+fn vec2_length_squared(a: Vec2) -> f64 { vec2_dot(a, a) }

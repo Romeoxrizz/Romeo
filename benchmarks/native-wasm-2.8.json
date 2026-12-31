@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "scope": "CPU microbenchmark",
+  "platform": "linux",
+  "arch": "x64",
+  "cpu": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+  "node": "v22.23.5",
+  "compiler": "cc (GCC) 16.2.1 20260810",
+  "iterations": 10000,
+  "samples": 5,
+  "warmup": 100,
+  "result": 506500,
+  "nativeMedianNs": 3.22265625,
+  "wasmMedianNs": 645.0446999999997,
+  "nativeSamplesNs": [
+    3.22265625,
+    3.125,
+    3.173828125,
+    3.247070312,
+    3.515625
+  ],
+  "wasmSamplesNs": [
+    870.1262999999983,
+    689.4113000000004,
+    609.2902000000009,
+    645.0446999999997,
+    592.6456999999999
+  ],
+  "note": "Different compilers and clocks; excludes compilation and process startup. One scalar workload with varying inputs; optimizers may transform loops."
+}

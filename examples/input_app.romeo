@@ -1,0 +1,18 @@
+#!romeo indent
+def app_title() -> str:
+    'Text length'
+
+def app_label(state: i32) -> str:
+    'UTF-8 bytes entered: ' + to_str(state)
+
+def app_action(state: i32, action: i32) -> i32:
+    0
+
+def app_button_count() -> i32:
+    0
+
+def app_input_label() -> str:
+    'Enter text'
+
+def app_input(state: i32, value: str) -> i32:
+    len(value)

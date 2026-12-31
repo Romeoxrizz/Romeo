@@ -1,0 +1,7 @@
+#!romeo indent
+use "pybridge"
+
+def main() needs Host, Stdio:
+    let result = py_call('{"steps":[{"module":"numpy","call":"array","args":[[1,2,3,4]],"id":"a"},{"target":"a","call":"reshape","args":[[2,2]],"id":"matrix"},{"module":"numpy","call":"mean","args":[{"$ref":"matrix"}]}]}')
+    print("Matrix mean")
+    print(parse_f64(result))

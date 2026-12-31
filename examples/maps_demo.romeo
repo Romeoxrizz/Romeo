@@ -1,0 +1,13 @@
+use "maps"
+
+fn main() needs { Stdio } {
+  let scores = map_new("", 0)
+  let added = map_put(scores, "Ada", 42)
+  let updated = map_put(scores, "Ada", 45)
+  if added && updated {
+    match map_get(scores, "Ada") {
+      MapValue::Found(score) => print(score),
+      MapValue::Absent => print("missing"),
+    }
+  }
+}

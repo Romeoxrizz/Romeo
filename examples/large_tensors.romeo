@@ -1,0 +1,14 @@
+use "tensorhost"
+
+fn main() needs { Host, Stdio } {
+  let x = th_new("{\"shape\":[3],\"data\":[1,2,3],\"requires_grad\":true}")
+  let square = th_mul(x, x)
+  let loss = th_sum(square)
+  let done = th_backward(loss)
+  let gradient = th_grad(x)
+  print("sum of squares")
+  print(th_item(loss))
+  print("gradient")
+  print(th_values(gradient))
+  let cleared = th_clear()
+}

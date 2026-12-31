@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "checks": [
+    "boot",
+    "factorial",
+    "command count",
+    "addition",
+    "gcd",
+    "halt message"
+  ],
+  "serial": "Romeo OS\r\nFreestanding x86 kernel\r\nCommands: h help, f factorial, a add, g gcd, c count, q halt\r\n> f\r\nFactorial of 6\r\n720\r\n> c\r\n2\r\n> a\r\nFirst number\r\n12\r\nSecond number\r\n30\r\nResult\r\n42\r\n> g\r\nFirst number\r\n48\r\nSecond number\r\n18\r\nResult\r\n6\r\n> q\r\nHalting Romeo OS"
+}

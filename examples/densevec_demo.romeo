@@ -1,0 +1,14 @@
+use "densevec"
+
+fn main() needs { Stdio } {
+  let values = densevec_new(0)
+  for i in 0..1000 {
+    let added = densevec_push(values, i)
+    if !added { print("capacity limit") }
+  }
+  print(densevec_len(values))
+  match densevec_get(values, 500) {
+    DenseItem::Present(value) => print(value),
+    DenseItem::Missing => print("missing"),
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "vectors4",
+  "version": "1.0.0",
+  "description": "Four component vector arithmetic",
+  "entry": "src.romeo"
+}

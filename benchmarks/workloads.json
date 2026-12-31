@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "arithmetic": "all aggregate results fit signed 32-bit; integer inputs are non-negative; remainder is non-negative",
+  "workloads": [
+    { "name": "sum", "iterations": 1000000, "algorithm": "sum i modulo 97 for i in [0,n)" },
+    { "name": "fib", "iterations": 1000000, "algorithm": "iterative Fibonacci modulo 1000003; return a after n steps" },
+    { "name": "gcd", "iterations": 100000, "algorithm": "sum gcd(i,97) for i in [1,n] using Euclid remainder" }
+  ]
+}

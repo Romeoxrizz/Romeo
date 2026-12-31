@@ -1,0 +1,9 @@
+struct Measurement { name: str, value: f64, valid: bool }
+
+fn main() needs { Stdio } {
+  let measurement = Measurement { name: "temperature", value: 21.5, valid: true }
+  let encoded = json_encode_Measurement(measurement)
+  let decoded = json_decode_Measurement(encoded)
+  print(encoded)
+  print(decoded.value)
+}

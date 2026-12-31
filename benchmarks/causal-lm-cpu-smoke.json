@@ -1,0 +1,20 @@
+{
+  "model": "generated GPT-2 smoke config",
+  "random_init": true,
+  "device": "cpu",
+  "precision": "fp32",
+  "torch": "2.8.0+cpu",
+  "platform": "Linux-7.3.8-arch1-1-x86_64-with-glibc2.44",
+  "prompt_shape": [
+    32,
+    17
+  ],
+  "new_tokens": 4,
+  "warmup": 1,
+  "runs": 2,
+  "load_seconds": 0.1458310289963265,
+  "median_prefill_seconds": 0.004751687501993729,
+  "median_total_seconds": 0.011742120503186015,
+  "generated_tokens_per_second": 10900.927133669722,
+  "peak_gpu_bytes": 0
+}

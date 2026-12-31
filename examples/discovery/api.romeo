@@ -1,0 +1,2 @@
+def price_with_tax(price: f64, rate: f64) -> f64:
+    price * (1.0 + rate)

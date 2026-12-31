@@ -1,0 +1,10 @@
+fn calendar_is_leap(year: i32) -> bool {
+  year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+fn calendar_days_in_month(year: i32, month: i32) -> i32 {
+  if month == 2 {
+    if calendar_is_leap(year) { 29 } else { 28 }
+  } else if month == 4 || month == 6 || month == 9 || month == 11 {
+    30
+  } else if month >= 1 && month <= 12 { 31 } else { 0 }
+}

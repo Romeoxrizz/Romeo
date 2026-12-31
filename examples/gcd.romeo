@@ -1,0 +1,19 @@
+/// Euclid's algorithm, boolean logic and a named function call from the CLI.
+fn gcd(a: i32, b: i32) -> i32 {
+    let x = a
+    let y = b
+    while y != 0 {
+        let t = y
+        y = x % y
+        x = t
+    }
+    x
+}
+
+fn main() needs { Stdio } {
+    print(gcd(1071, 462))
+    print(gcd(270, 192))
+    if gcd(17, 5) == 1 && !(gcd(12, 8) == 1) {
+        print(42)
+    }
+}

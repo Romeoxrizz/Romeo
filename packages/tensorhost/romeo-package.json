@@ -1,0 +1,6 @@
+{
+  "name": "tensorhost",
+  "version": "1.0.0",
+  "description": "Dynamic CPU tensors and autodiff through the host interface",
+  "entry": "src.romeo"
+}

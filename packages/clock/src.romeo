@@ -1,0 +1,4 @@
+fn clock_seconds(hours: i32, minutes: i32, seconds: i32) -> i32 { hours*3600+minutes*60+seconds }
+fn clock_hour(seconds: i32) -> i32 { (seconds/3600)%24 }
+fn clock_minute(seconds: i32) -> i32 { (seconds/60)%60 }
+fn clock_second(seconds: i32) -> i32 { seconds%60 }

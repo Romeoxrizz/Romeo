@@ -1,0 +1,6 @@
+{
+  "name": "layout",
+  "version": "1.0.0",
+  "description": "Simple interface layout calculations",
+  "entry": "src.romeo"
+}

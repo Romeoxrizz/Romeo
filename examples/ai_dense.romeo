@@ -1,0 +1,42 @@
+#!romeo indent
+use "aidense"
+
+def main() needs Stdio:
+    let tape = ai_tape_new()
+    # Two hidden ReLU units and one linear output.
+    let params = [0.5, 0.2, 0.7, 0.1, 0.4, 0.3, 0.2]
+    let ids = [0; 7]
+    let w1 = [-1; 16]
+    let b1 = [-1; 4]
+    let w2 = [-1; 16]
+    let b2 = [-1; 4]
+    let xs = [0.0, 1.0, 2.0, 3.0]
+    let ys = [1.0, 3.0, 5.0, 7.0]
+    let last_loss = 0.0
+    for epoch in 0..1000:
+        ai_tape_reset(tape)
+        for p in 0..7:
+            ids[p] = ai_var(tape, params[p])
+        w1[0] = ids[0]
+        w1[1] = ids[1]
+        b1[0] = ids[2]
+        b1[1] = ids[3]
+        w2[0] = ids[4]
+        w2[1] = ids[5]
+        b2[0] = ids[6]
+        let loss = ai_var(tape, 0.0)
+        for i in 0..4:
+            let input = ai_vector(1)
+            input.nodes[0] = ai_var(tape, xs[i])
+            let hidden = ai_dense(tape, input, w1, b1, 2, true)
+            let output = ai_dense(tape, hidden, w2, b2, 1, false)
+            let target = ai_var(tape, ys[i])
+            loss = ai_add(tape, loss, ai_mse_one(tape, output.nodes[0], target))
+        loss = ai_mul(tape, loss, ai_var(tape, 0.25))
+        let ok = ai_backward(tape, loss)
+        last_loss = tape.value[loss]
+        for p in 0..7:
+            let updated = ai_sgd(tape, ids[p], 0.01)
+            params[p] = tape.value[ids[p]]
+    print("training loss")
+    print(last_loss)

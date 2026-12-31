@@ -1,0 +1,6 @@
+{
+  "name": "kinematics",
+  "version": "1.0.0",
+  "description": "Constant acceleration motion",
+  "entry": "src.romeo"
+}

@@ -1,0 +1,34 @@
+/// for loops, consts, ranges and break/continue.
+const LIMIT = 10
+
+fn is_even(n: i32) -> bool {
+    n % 2 == 0
+}
+
+fn main() needs { Stdio } {
+    let sum = 0
+    for i in 1..=LIMIT {
+        if is_even(i) {
+            continue
+        }
+        sum += i * i
+    }
+    print("sum of odd squares 1..10 = " + to_str(sum))
+
+    for i in 1..6 {
+        let row = ""
+        for j in 0..i {
+            row += "*"
+        }
+        print(row)
+    }
+
+    let n = 1
+    while true {
+        n *= 2
+        if n > 100 {
+            break
+        }
+    }
+    print("first power of two over 100 = " + to_str(n))
+}

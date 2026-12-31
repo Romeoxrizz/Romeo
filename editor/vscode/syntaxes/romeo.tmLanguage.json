@@ -1,0 +1,59 @@
+{
+  "scopeName": "source.romeo",
+  "patterns": [
+    {
+      "name": "comment.line.number-sign.romeo",
+      "match": "#.*$"
+    },
+    {
+      "name": "string.quoted.single.romeo",
+      "begin": "'",
+      "end": "'",
+      "patterns": [
+        {
+          "name": "constant.character.escape.romeo",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "comment.line.double-slash.romeo",
+      "match": "//.*$"
+    },
+    {
+      "name": "string.quoted.double.romeo",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.romeo",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "keyword.control.romeo",
+      "match": "\\b(if|elif|else|while|for|in|return|break|continue|match|and|or|not|pass)\\b"
+    },
+    {
+      "name": "storage.type.romeo",
+      "match": "\\b(fn|def|let|const|struct|enum|trait|impl|needs|as|use)\\b"
+    },
+    {
+      "name": "support.type.romeo",
+      "match": "\\b(i32|f64|bool|str)\\b"
+    },
+    {
+      "name": "constant.language.romeo",
+      "match": "\\b(true|false|True|False)\\b"
+    },
+    {
+      "name": "constant.numeric.romeo",
+      "match": "\\b[0-9][0-9_]*(\\.[0-9][0-9_]*)?\\b"
+    },
+    {
+      "name": "entity.name.function.romeo",
+      "match": "(?<=fn )[A-Za-z_][A-Za-z_0-9]*"
+    }
+  ]
+}

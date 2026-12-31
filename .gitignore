@@ -1,0 +1,16 @@
+# JavaScript and Romeo generated output
+node_modules/
+.romeo/cache/
+*.wasm
+*.romeo.c
+*.exe
+*.o
+*.a
+*.so
+*.dylib
+
+# Python and editor caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store

@@ -1,0 +1,14 @@
+fn math_min(a: i32, b: i32) -> i32 { if a < b { a } else { b } }
+fn math_max(a: i32, b: i32) -> i32 { if a > b { a } else { b } }
+fn math_abs(x: i32) -> i32 { if x < 0 { -x } else { x } }
+fn math_clamp(x: i32, lo: i32, hi: i32) -> i32 { math_min(math_max(x, lo), hi) }
+fn math_gcd(a: i32, b: i32) -> i32 {
+  let x = math_abs(a)
+  let y = math_abs(b)
+  while y != 0 {
+    let r = x % y
+    x = y
+    y = r
+  }
+  x
+}

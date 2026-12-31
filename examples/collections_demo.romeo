@@ -1,0 +1,20 @@
+use "collections"
+use "algorithms"
+
+fn main() needs { Stdio } {
+  let values = vector_new(0)
+  let first_ok = vector_push(values, 7)
+  let second_ok = vector_push(values, 3)
+  let third_ok = vector_push(values, 7)
+  let sorted = alg_insertion_sort(values.data, values.size)
+  if !(first_ok && second_ok && third_ok && sorted) { print("operation failed") }
+  print(alg_binary_search(values.data, values.size, 7))
+  let messages = queue_new("")
+  let queued_first = queue_push(messages, "first")
+  let queued_second = queue_push(messages, "second")
+  if !(queued_first && queued_second) { print("queue full") }
+  match queue_pop(messages) {
+    CollectionItem::Item(value) => print(value),
+    CollectionItem::Empty => print("empty")
+  }
+}

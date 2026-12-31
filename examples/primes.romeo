@@ -1,0 +1,27 @@
+/// Primes below 50: while loops, bool returns, nested calls.
+fn is_prime(n: i32) -> bool {
+    if n < 2 {
+        return false
+    }
+    let d = 2
+    while d * d <= n {
+        if n % d == 0 {
+            return false
+        }
+        d = d + 1
+    }
+    true
+}
+
+fn main() needs { Stdio } {
+    let count = 0
+    let n = 2
+    while n < 50 {
+        if is_prime(n) {
+            print(n)
+            count = count + 1
+        }
+        n = n + 1
+    }
+    print("count = " + to_str(count))
+}

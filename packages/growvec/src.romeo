@@ -1,0 +1,72 @@
+// Growable segmented storage. Each segment holds 64 values.
+// Segments are linked newest first. Appending is amortized constant time.
+// Random access traverses segments and is linear in the number of segments.
+enum GrowChunk<T> { End, Link(GrowBlock<T>) }
+struct GrowBlock<T> { data: [T; 64], previous: GrowChunk<T> }
+struct GrowVector<T> { tail: GrowChunk<T>, size: i32, seed: T }
+enum GrowItem<T> { Missing, Present(T) }
+
+fn grow_new<T>(seed: T) -> GrowVector<T> {
+  GrowVector { tail: GrowChunk::End, size: 0, seed: seed }
+}
+fn grow_len<T>(v: GrowVector<T>) -> i32 { v.size }
+
+fn grow_push<T>(v: GrowVector<T>, value: T) {
+  if v.size % 64 == 0 {
+    v.tail = GrowChunk::Link(GrowBlock { data: [v.seed; 64], previous: v.tail })
+  }
+  match v.tail {
+    GrowChunk::End => { },
+    GrowChunk::Link(block) => { block.data[v.size % 64] = value },
+  }
+  v.size = v.size + 1
+}
+
+// Locate the block containing an index. End indicates an invalid index.
+fn grow_block<T>(v: GrowVector<T>, index: i32) -> GrowChunk<T> {
+  if index < 0 || index >= v.size { return GrowChunk::End }
+  let steps = (v.size - 1) / 64 - index / 64
+  let cursor = v.tail
+  while steps > 0 {
+    match cursor {
+      GrowChunk::End => { return GrowChunk::End },
+      GrowChunk::Link(block) => { cursor = block.previous },
+    }
+    steps -= 1
+  }
+  cursor
+}
+
+fn grow_get<T>(v: GrowVector<T>, index: i32) -> GrowItem<T> {
+  match grow_block(v, index) {
+    GrowChunk::End => GrowItem::Missing,
+    GrowChunk::Link(block) => GrowItem::Present(block.data[index % 64]),
+  }
+}
+
+fn grow_set<T>(v: GrowVector<T>, index: i32, value: T) -> bool {
+  match grow_block(v, index) {
+    GrowChunk::End => false,
+    GrowChunk::Link(block) => { block.data[index % 64] = value
+      true },
+  }
+}
+
+fn grow_pop<T>(v: GrowVector<T>) -> GrowItem<T> {
+  if v.size == 0 { return GrowItem::Missing }
+  let index = v.size - 1
+  let result = grow_get(v, index)
+  v.size = index
+  if index % 64 == 0 {
+    match v.tail {
+      GrowChunk::End => { },
+      GrowChunk::Link(block) => { v.tail = block.previous },
+    }
+  }
+  result
+}
+
+fn grow_clear<T>(v: GrowVector<T>) {
+  v.tail = GrowChunk::<T>::End
+  v.size = 0
+}

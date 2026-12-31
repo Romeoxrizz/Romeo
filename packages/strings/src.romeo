@@ -1,0 +1,4 @@
+fn strings_is_prefix(s: str, prefix: str) -> bool { starts_with(s, prefix) }
+fn strings_is_suffix(s: str, suffix: str) -> bool { ends_with(s, suffix) }
+fn strings_contains(s: str, part: str) -> bool { contains(s, part) }
+fn strings_byte_length(s: str) -> i32 { len(s) }

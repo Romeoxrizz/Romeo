@@ -1,0 +1,89 @@
+fn is_space(c: i32) -> bool {
+  return c == 32 || c == 9 || c == 10 || c == 13
+}
+
+fn is_digit(c: i32) -> bool {
+  return c >= 48 && c <= 57
+}
+
+fn is_word(c: i32) -> bool {
+  return (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c == 95
+}
+
+fn is_pair(a: i32, b: i32) -> bool {
+  return (a == 45 && b == 62) || (a == 61 && b == 62) || (a == 58 && b == 58) || (a == 46 && b == 46) || (a == 38 && b == 38) || (a == 124 && b == 124) || (b == 61 && (a == 61 || a == 33 || a == 60 || a == 62 || a == 43 || a == 45 || a == 42 || a == 47 || a == 37))
+}
+
+fn main() -> i32 needs { Stdio } {
+  let source: str = read_source()
+  let i: i32 = 0
+  let end: i32 = 0
+  let c: i32 = 0
+  let next: i32 = 0
+  while i < len(source) {
+    c = source[i]
+    end = i + 1
+    next = 0
+    if end < len(source) {
+      next = source[end]
+    }
+    if is_space(c) {
+      i = end
+      continue
+    }
+    if c == 47 && next == 47 {
+      i = end
+      while i < len(source) && source[i] != 10 {
+        i += 1
+      }
+      continue
+    }
+    if is_word(c) {
+      while end < len(source) && (is_word(source[end]) || is_digit(source[end])) {
+        end += 1
+      }
+      print("word")
+    }
+    else if is_digit(c) {
+      while end < len(source) && (is_digit(source[end]) || source[end] == 95) {
+        end += 1
+      }
+      if end < len(source) && source[end] == 46 {
+        let fraction: i32 = end + 1
+        if fraction < len(source) && is_digit(source[fraction]) {
+          end = fraction
+          while end < len(source) && (is_digit(source[end]) || source[end] == 95) {
+            end += 1
+          }
+        }
+      }
+      print("number")
+    }
+    else if c == 34 {
+      while end < len(source) && source[end] != 34 {
+        if source[end] == 92 {
+          end += 1
+        }
+        end += 1
+      }
+      if end >= len(source) {
+        print("unterminated string")
+        return 1
+      }
+      end += 1
+      print("string")
+    }
+    else {
+      if is_pair(c, next) {
+        end += 1
+      }
+      if c == 46 && next == 46 && end < len(source) && source[end] == 61 {
+        end += 1
+      }
+      print("operator")
+    }
+    print(slice(source, i, end))
+    i = end
+  }
+  return 0
+}

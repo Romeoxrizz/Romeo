@@ -1,0 +1,12 @@
+#!romeo indent
+use "pybridge"
+
+def main() needs Host, Stdio:
+    let mean = py_call('{"module":"statistics","call":"mean","args":[[2,4,6,8]]}')
+    print("Mean")
+    print(parse_f64(mean))
+    let result = py_call('{"module":"json","call":"loads","args":["{\\"name\\":\\"Romeo\\",\\"count\\":3}"]}')
+    print(json_unquote(py_get(result, "name")))
+    print(parse_i32(py_get(result, "count")))
+    let roots = py_call('{"steps":[{"module":"math","call":"sqrt","args":[81],"id":"root"},{"module":"builtins","call":"round","args":[{"$ref":"root"}]}]}')
+    print(parse_i32(roots))

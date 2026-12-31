@@ -1,0 +1,138 @@
+{
+  "workload": "Count primes up to 50000 by trial division",
+  "expected": 5133,
+  "warmup": 2,
+  "samples": 5,
+  "platform": "Linux-7.3.8-arch1-1-x86_64-with-glibc2.44",
+  "machine": "x86_64",
+  "methodology": "Warm execution only, one process per language. Build times exclude execution. Romeo build time includes shared C/Wasm preparation and native compilation. Lua uses CPU time. Results are workload-specific.",
+  "results": [
+    {
+      "language": "C",
+      "median_ms": 2.909,
+      "samples_ms": [
+        3.147,
+        2.892,
+        2.852,
+        2.909,
+        3.017
+      ],
+      "build_ms": 264.0,
+      "clock": "wall",
+      "result": 5133
+    },
+    {
+      "language": "C++",
+      "median_ms": 2.99,
+      "samples_ms": [
+        3.034,
+        3.209,
+        2.99,
+        2.924,
+        2.945
+      ],
+      "build_ms": 436.7,
+      "clock": "wall",
+      "result": 5133
+    },
+    {
+      "language": "Rust",
+      "median_ms": 2.542,
+      "samples_ms": [
+        2.542,
+        2.565,
+        2.389,
+        2.587,
+        2.518
+      ],
+      "build_ms": 1287.0,
+      "clock": "wall",
+      "result": 5133
+    },
+    {
+      "language": "Go",
+      "median_ms": 4.5,
+      "samples_ms": [
+        3.711,
+        4.488,
+        4.723,
+        4.885,
+        4.5
+      ],
+      "build_ms": 684.2,
+      "clock": "wall",
+      "result": 5133
+    },
+    {
+      "language": "Python",
+      "median_ms": 61.228,
+      "samples_ms": [
+        61.228,
+        61.31,
+        56.403,
+        56.058,
+        64.355
+      ],
+      "build_ms": 0,
+      "clock": "wall",
+      "result": 5133
+    },
+    {
+      "language": "JavaScript (Node)",
+      "median_ms": 3.683,
+      "samples_ms": [
+        3.439,
+        3.863,
+        3.503,
+        3.754,
+        3.683
+      ],
+      "build_ms": 0,
+      "clock": "wall",
+      "result": 5133
+    },
+    {
+      "language": "Lua",
+      "median_ms": 24.222,
+      "samples_ms": [
+        24.444,
+        22.823,
+        24.222,
+        23.342,
+        25.044
+      ],
+      "build_ms": 0,
+      "clock": "CPU time (os.clock)",
+      "result": 5133
+    },
+    {
+      "language": "Romeo native (C backend)",
+      "median_ms": 2.966,
+      "samples_ms": [
+        3.077,
+        3.054,
+        2.966,
+        2.87,
+        2.805
+      ],
+      "build_ms": 435.1,
+      "clock": "wall",
+      "result": 5133
+    },
+    {
+      "language": "Romeo Wasm (Node)",
+      "median_ms": 2.532,
+      "samples_ms": [
+        2.962,
+        2.109,
+        2.532,
+        2.072,
+        2.879
+      ],
+      "build_ms": 435.1,
+      "clock": "wall",
+      "result": 5133
+    }
+  ],
+  "skipped": []
+}

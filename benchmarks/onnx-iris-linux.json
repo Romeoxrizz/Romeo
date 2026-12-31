@@ -1,0 +1,19 @@
+{
+  "model": "/home/romeo/.local/lib/python3.14/site-packages/onnxruntime/datasets/logreg_iris.onnx",
+  "runtime": "1.32.0",
+  "platform": "Linux-7.3.8-arch1-1-x86_64-with-glibc2.44",
+  "providers": [
+    "CPUExecutionProvider"
+  ],
+  "inputs": {
+    "float_input": [
+      3,
+      2
+    ]
+  },
+  "runs": 200,
+  "warmup": 20,
+  "p50_ms": 0.011987999999999999,
+  "p95_ms": 0.012807949999999995,
+  "mean_ms": 0.01220501
+}

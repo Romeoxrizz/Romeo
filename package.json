@@ -1,0 +1,32 @@
+{
+  "name": "romeo-lang",
+  "version": "1.0.0",
+  "author": "Udit Vashisht",
+  "description": "Romeo: a small, safety-first language that compiles to WebAssembly",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "romeo": "./bin/romeo"
+  },
+  "scripts": {
+    "test": "node --test",
+    "playground": "node scripts/serve.js",
+    "kb": "node tools/kb.mjs",
+    "check": "node --test",
+    "bench": "node tools/bench.mjs",
+    "bench:fair": "node tools/bench-fair.mjs",
+    "fuzz": "node tools/fuzz-compiler.mjs",
+    "bench:fold": "node tools/bench-fold.mjs",
+    "bench:app": "node tools/bench-app.mjs",
+    "bench:ai": "node tools/bench-ai.mjs",
+    "bench:collections": "node tools/bench-collections.mjs",
+    "train:distributed": "node tools/distributed-ai.mjs"
+  },
+  "license": "MIT",
+  "keywords": [
+    "language",
+    "compiler",
+    "wasm",
+    "webassembly"
+  ]
+}

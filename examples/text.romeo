@@ -1,0 +1,51 @@
+/// Text and iteration: for-in over arrays, byte indexing, ordering and string helpers.
+struct Word { text: str, weight: i32 }
+
+fn vowels(word: str) -> i32 {
+  let count = 0
+  for i in 0..len(word) {
+    let b = word[i]
+    if b == 97 || b == 101 || b == 105 || b == 111 || b == 117 { count += 1 }
+  }
+  count
+}
+
+fn main() needs { Stdio } {
+  // for-in evaluates the array once and copies each element into the loop variable.
+  let words = [
+    Word { text: "delta", weight: 4 },
+    Word { text: "rhythm", weight: 9 },
+    Word { text: "echo", weight: 2 },
+  ]
+  let total = 0
+  for w in words {
+    print(w.text + ": " + to_str(vowels(w.text)) + " vowels, weight " + to_str(w.weight))
+    total += w.weight
+  }
+  print("total weight = " + to_str(total))
+
+  // Strings are UTF-8 bytes: indexing yields a byte (i32), slicing uses byte offsets.
+  let s = "Romeo!"
+  print(s[0])
+  print(len(s))
+  print(slice(s, 0, 5) + " " + slice(s, 5, 6))
+  print(starts_with(s, "Rom"))
+  print(ends_with(s, "!"))
+  print(contains(s, "ome"))
+  print(index_of(s, "e"))
+  print("apple" < "banana")
+  print("app" < "apple")
+
+  // Selection sort of strings using byte-wise ordering, then iterate the result.
+  let names = ["zoe", "adam", "mia"]
+  for i in 0..len(names) {
+    for j in i + 1..len(names) {
+      if names[j] < names[i] {
+        let tmp = names[i]
+        names[i] = names[j]
+        names[j] = tmp
+      }
+    }
+  }
+  for n in names { print(n) }
+}

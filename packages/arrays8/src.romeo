@@ -1,0 +1,10 @@
+fn arrays8_sum(a: [i32; 8]) -> i32 {
+  let total = 0
+  for i in 0..8 { total += a[i] }
+  total
+}
+fn arrays8_reverse(a: [i32; 8]) -> [i32; 8] {
+  let out = [0; 8]
+  for i in 0..8 { out[i] = a[7-i] }
+  out
+}

@@ -1,0 +1,7 @@
+fn layout_equal_width(total: f64, gap: f64, count: i32) -> f64 {
+  if count <= 0 { 0.0 } else { (total - gap*((count-1) as f64)) / (count as f64) }
+}
+fn layout_center(container: f64, item: f64) -> f64 { (container-item)/2.0 }
+fn layout_aspect_height(width: f64, ratio: f64) -> f64 {
+  if ratio == 0.0 { 0.0 } else { width/ratio }
+}

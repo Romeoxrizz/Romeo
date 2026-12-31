@@ -1,0 +1,6 @@
+{
+  "name": "inventory",
+  "version": "1.0.0",
+  "description": "Stock movement calculations",
+  "entry": "src.romeo"
+}

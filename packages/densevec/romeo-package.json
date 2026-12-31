@@ -1,0 +1,6 @@
+{
+  "name": "densevec",
+  "version": "1.0.0",
+  "entry": "src.romeo",
+  "description": "Contiguous growable generic vectors"
+}

@@ -1,0 +1,80 @@
+// Persistent singly linked lists. Nodes are shared and should be treated as immutable.
+// Traversal helpers use loops, so list length does not consume call stack.
+enum List<T> { Nil, Cons(T, List<T>) }
+enum ListItem<T> { Missing, Present(T) }
+
+fn list_empty<T>(type_witness: T) -> List<T> { List::Nil }
+fn list_prepend<T>(xs: List<T>, value: T) -> List<T> { List::Cons(value, xs) }
+
+fn list_head<T>(xs: List<T>) -> ListItem<T> {
+  match xs {
+    List::Nil => ListItem::Missing,
+    List::Cons(value, rest) => ListItem::Present(value),
+  }
+}
+
+fn list_length<T>(xs: List<T>) -> i32 {
+  let cursor = xs
+  let count = 0
+  let done = false
+  while !done {
+    match cursor {
+      List::Nil => { done = true },
+      List::Cons(value, rest) => { count += 1
+        cursor = rest },
+    }
+  }
+  count
+}
+
+fn list_reverse<T>(xs: List<T>) -> List<T> {
+  let cursor = xs
+  let result: List<T> = List::Nil
+  let done = false
+  while !done {
+    match cursor {
+      List::Nil => { done = true },
+      List::Cons(value, rest) => { result = List::Cons(value, result)
+        cursor = rest },
+    }
+  }
+  result
+}
+
+fn list_at<T>(xs: List<T>, index: i32) -> ListItem<T> {
+  if index < 0 { return ListItem::Missing }
+  let cursor = xs
+  let position = 0
+  let done = false
+  let result: ListItem<T> = ListItem::Missing
+  while !done {
+    match cursor {
+      List::Nil => { done = true },
+      List::Cons(value, rest) => {
+        if position == index {
+          result = ListItem::Present(value)
+          done = true
+        } else {
+          position += 1
+          cursor = rest
+        }
+      },
+    }
+  }
+  result
+}
+
+// Concatenation copies the left spine and shares the right list.
+fn list_concat<T>(left: List<T>, right: List<T>) -> List<T> {
+  let cursor = list_reverse(left)
+  let result = right
+  let done = false
+  while !done {
+    match cursor {
+      List::Nil => { done = true },
+      List::Cons(value, rest) => { result = List::Cons(value, result)
+        cursor = rest },
+    }
+  }
+  result
+}

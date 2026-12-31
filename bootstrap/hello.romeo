@@ -1,0 +1,8 @@
+fn square(x: i32) -> i32 {
+  return x * x
+}
+
+fn main() -> i32 needs { Stdio } {
+  print(to_str(square(7)))
+  return 0
+}

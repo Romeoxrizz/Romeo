@@ -1,0 +1,6 @@
+{
+  "name": "growvec",
+  "version": "1.0.0",
+  "entry": "src.romeo",
+  "description": "Growable segmented generic vectors"
+}

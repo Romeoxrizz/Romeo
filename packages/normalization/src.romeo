@@ -1,0 +1,6 @@
+fn normalization_minmax(x: f64, lo: f64, hi: f64) -> f64 {
+  if hi == lo { 0.0 } else { (x-lo)/(hi-lo) }
+}
+fn normalization_zscore(x: f64, mean: f64, deviation: f64) -> f64 {
+  if deviation == 0.0 { 0.0 } else { (x-mean)/deviation }
+}

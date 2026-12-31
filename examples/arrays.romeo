@@ -1,0 +1,29 @@
+/// Arrays: fixed-size, bounds-checked, passed by reference.
+fn sum(xs: [i32; 6]) -> i32 {
+    let total = 0
+    for i in 0..len(xs) {
+        total += xs[i]
+    }
+    total
+}
+
+fn reverse(xs: [i32; 6]) {
+    let i = 0
+    let j = len(xs) - 1
+    while i < j {
+        let tmp = xs[i]
+        xs[i] = xs[j]
+        xs[j] = tmp
+        i += 1
+        j -= 1
+    }
+}
+
+fn main() needs { Stdio } {
+    let scores = [12, 7, 25, 3, 18, 10]
+    print("sum = " + to_str(sum(scores)))
+    reverse(scores)
+    print("reversed: " + to_str(scores[0]) + ", " + to_str(scores[1]) + ", ..., " + to_str(scores[5]))
+    let zeros = [0; 4]
+    print("zeros length = " + to_str(len(zeros)))
+}

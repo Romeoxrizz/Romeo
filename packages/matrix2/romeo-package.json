@@ -1,0 +1,6 @@
+{
+  "name": "matrix2",
+  "version": "1.0.0",
+  "entry": "src.romeo",
+  "description": "Two by two matrices"
+}

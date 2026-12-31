@@ -1,0 +1,6 @@
+{
+  "name": "sequence",
+  "version": "1.0.0",
+  "entry": "src.romeo",
+  "description": "Factorials and triangular numbers"
+}

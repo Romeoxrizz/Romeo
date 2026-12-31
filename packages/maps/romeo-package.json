@@ -1,0 +1,6 @@
+{
+  "name": "maps",
+  "version": "1.0.0",
+  "entry": "src.romeo",
+  "description": "Generic bounded key-value maps with insertion order"
+}

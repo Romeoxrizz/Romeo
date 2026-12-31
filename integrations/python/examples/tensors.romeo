@@ -1,0 +1,3 @@
+use "tensor4"
+def predict(matrix: [f64; 16], features: [f64; 4]) -> [f64; 4]:
+    tensor4_relu(tensor4_matvec(matrix, features))

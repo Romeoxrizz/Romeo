@@ -1,0 +1,124 @@
+use "collections"
+use "algorithms"
+use "lists"
+use "maps"
+
+fn vector_checks() -> bool {
+  let v = vector_new(0)
+  let i = 0
+  let ok = vector_empty(v) && vector_capacity(v) == 64
+  while i < 64 {
+    let added = vector_push(v, i)
+    ok = ok && added
+    i += 1
+  }
+  let overflow = vector_push(v, 99)
+  let invalid = vector_set(v, -1, 2)
+  let updated = vector_set(v, 0, 42)
+  let last = match vector_pop(v) {
+    CollectionItem::Item(n) => n == 63,
+    CollectionItem::Empty => false,
+  }
+  let first = match vector_get(v, 0) {
+    CollectionItem::Item(n) => n == 42,
+    CollectionItem::Empty => false,
+  }
+  vector_clear(v)
+  let empty = match vector_pop(v) {
+    CollectionItem::Item(n) => false,
+    CollectionItem::Empty => true,
+  }
+  ok && !overflow && !invalid && updated && last && first && empty && vector_len(v) == 0
+}
+
+fn queue_checks() -> bool {
+  let q = queue_new("")
+  let ok = true
+  for i in 0..64 {
+    let added = queue_push(q, to_str(i))
+    ok = ok && added
+  }
+  let full = queue_push(q, "overflow")
+  for i in 0..32 {
+    let correct = match queue_pop(q) {
+      CollectionItem::Item(s) => s == to_str(i),
+      CollectionItem::Empty => false,
+    }
+    ok = ok && correct
+  }
+  for i in 64..96 {
+    let added = queue_push(q, to_str(i))
+    ok = ok && added
+  }
+  for i in 32..96 {
+    let correct = match queue_pop(q) {
+      CollectionItem::Item(s) => s == to_str(i),
+      CollectionItem::Empty => false,
+    }
+    ok = ok && correct
+  }
+  ok && !full && queue_empty(q)
+}
+
+fn algorithm_checks() -> bool {
+  let xs = [0; 64]
+  xs[0] = 7
+  xs[1] = 3
+  xs[2] = 7
+  xs[3] = -1
+  let rejected = alg_insertion_sort(xs, 65)
+  let sorted = alg_insertion_sort(xs, 4)
+  !rejected && sorted && xs[0] == -1 && xs[1] == 3 &&
+    xs[2] == 7 && xs[3] == 7 &&
+    alg_binary_search(xs, 4, 7) == 2 &&
+    alg_binary_search(xs, 4, 6) == -1 &&
+    alg_binary_search(xs, 0, 7) == -1 &&
+    alg_binary_search(xs, -1, 7) == -1
+}
+
+fn list_checks() -> bool {
+  let nil = list_empty(0)
+  let left = list_prepend(list_prepend(nil, 2), 1)
+  let right = list_prepend(nil, 3)
+  let joined = list_concat(left, right)
+  let reversed = list_reverse(joined)
+  let last = match list_at(reversed, 0) {
+    ListItem::Present(n) => n == 3,
+    ListItem::Missing => false,
+  }
+  let missing = match list_at(joined, 3) {
+    ListItem::Present(n) => false,
+    ListItem::Missing => true,
+  }
+  last && missing && list_length(joined) == 3 && list_length(left) == 2
+}
+
+fn map_checks() -> bool {
+  let m = map_new("", 0)
+  let ok = true
+  for i in 0..64 {
+    let added = map_put(m, to_str(i), i)
+    ok = ok && added
+  }
+  let overflow = map_put(m, "extra", 9)
+  let updated = map_put(m, "3", 99)
+  let found = match map_get(m, "3") {
+    MapValue::Found(n) => n == 99,
+    MapValue::Absent => false,
+  }
+  let removed = map_remove(m, "3")
+  let absent = match map_get(m, "3") {
+    MapValue::Found(n) => false,
+    MapValue::Absent => true,
+  }
+  let inserted = map_put(m, "extra", 9)
+  ok && !overflow && updated && found && removed && absent && inserted && map_len(m) == 64
+}
+
+fn main() needs { Stdio } {
+  print(vector_checks())
+  print(queue_checks())
+  print(algorithm_checks())
+  print(list_checks())
+  print(map_checks())
+}

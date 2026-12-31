@@ -1,0 +1,6 @@
+{
+  "name": "variance",
+  "version": "1.0.0",
+  "description": "Population variance for four values",
+  "entry": "src.romeo"
+}

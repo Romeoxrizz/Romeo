@@ -1,0 +1,14 @@
+def simulate(steps: i32) -> f64:
+    let x = 0.0
+    let velocity = 1.0
+    let i = 0
+    while i < steps:
+        x = x + velocity * 0.016
+        if x > 100.0:
+            x = 100.0
+            velocity = -velocity
+        elif x < 0.0:
+            x = 0.0
+            velocity = -velocity
+        i += 1
+    x

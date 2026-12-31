@@ -1,0 +1,7 @@
+fn coordinates_to_screen(x: f64, origin: f64, scale: f64) -> f64 { origin+x*scale }
+fn coordinates_from_screen(x: f64, origin: f64, scale: f64) -> f64 { (x-origin)/scale }
+fn coordinates_distance_squared(x1: f64, y1: f64, x2: f64, y2: f64) -> f64 {
+  let dx = x1-x2
+  let dy = y1-y2
+  dx*dx+dy*dy
+}

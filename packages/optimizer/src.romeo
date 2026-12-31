@@ -1,0 +1,8 @@
+fn optimizer_step(weight: f64, gradient: f64, learning_rate: f64) -> f64 {
+  weight-learning_rate*gradient
+}
+fn optimizer_step4(weights: [f64; 4], gradients: [f64; 4], rate: f64) -> [f64; 4] {
+  let result = [0.0; 4]
+  for i in 0..4 { result[i] = optimizer_step(weights[i], gradients[i], rate) }
+  result
+}

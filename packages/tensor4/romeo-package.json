@@ -1,0 +1,6 @@
+{
+  "name": "tensor4",
+  "version": "1.0.0",
+  "description": "CPU operations on four-element vectors and 4x4 matrices",
+  "entry": "src.romeo"
+}

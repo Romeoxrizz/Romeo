@@ -1,0 +1,6 @@
+{
+  "name": "filters",
+  "version": "1.0.0",
+  "description": "Finite impulse response filters",
+  "entry": "src.romeo"
+}

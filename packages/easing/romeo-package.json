@@ -1,0 +1,6 @@
+{
+  "name": "easing",
+  "version": "1.0.0",
+  "description": "Animation easing curves",
+  "entry": "src.romeo"
+}

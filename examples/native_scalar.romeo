@@ -1,0 +1,10 @@
+def sum_to(n: i32) -> i32:
+    let total = 0
+    let i = 0
+    while i < n:
+        total += i
+        i += 1
+    total
+
+def main() needs Stdio:
+    print(sum_to(10))

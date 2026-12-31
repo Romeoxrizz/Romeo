@@ -1,0 +1,6 @@
+{
+  "name": "aidense",
+  "version": "1.0.0",
+  "description": "Small dense layers on the differentiation tape",
+  "entry": "src.romeo"
+}

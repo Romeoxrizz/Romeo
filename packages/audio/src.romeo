@@ -1,0 +1,6 @@
+fn audio_mix(a: f64, b: f64, blend: f64) -> f64 { a*(1.0-blend)+b*blend }
+fn audio_gain(sample: f64, gain: f64) -> f64 { sample*gain }
+fn audio_clip(sample: f64) -> f64 {
+  if sample < -1.0 { -1.0 } else if sample > 1.0 { 1.0 } else { sample }
+}
+fn audio_sample_count(seconds: f64, rate: i32) -> i32 { (seconds*(rate as f64)) as i32 }

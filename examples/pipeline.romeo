@@ -1,0 +1,9 @@
+def double(x: i32) -> i32:
+    x * 2
+
+def add(x: i32, y: i32) -> i32:
+    x + y
+
+def main() needs Stdio:
+    let result = 5 |> double |> add(3)
+    print(result)

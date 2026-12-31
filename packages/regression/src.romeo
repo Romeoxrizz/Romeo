@@ -1,0 +1,4 @@
+fn regression_slope(x1: f64, y1: f64, x2: f64, y2: f64) -> f64 {
+  if x1 == x2 { 0.0 } else { (y2 - y1) / (x2 - x1) }
+}
+fn regression_predict(slope: f64, intercept: f64, x: f64) -> f64 { slope * x + intercept }

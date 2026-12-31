@@ -1,0 +1,6 @@
+{
+  "name": "powers",
+  "version": "1.0.0",
+  "description": "Integer powers and floating point square roots",
+  "entry": "src.romeo"
+}

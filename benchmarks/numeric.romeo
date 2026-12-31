@@ -1,0 +1,39 @@
+fn bench_sum(n: i32) -> i32 {
+  let i = 0
+  let total = 0
+  while i < n {
+    total += i % 97
+    i += 1
+  }
+  total
+}
+
+fn bench_fib(n: i32) -> i32 {
+  let a = 0
+  let b = 1
+  let i = 0
+  while i < n {
+    let next = (a + b) % 1000003
+    a = b
+    b = next
+    i += 1
+  }
+  a
+}
+
+fn bench_gcd(n: i32) -> i32 {
+  let i = 1
+  let total = 0
+  while i <= n {
+    let a = i
+    let b = 97
+    while b != 0 {
+      let next = a % b
+      a = b
+      b = next
+    }
+    total += a
+    i += 1
+  }
+  total
+}

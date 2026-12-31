@@ -1,0 +1,6 @@
+fn grid_index(x: i32, y: i32, width: i32) -> i32 { y * width + x }
+fn grid_x(index: i32, width: i32) -> i32 { index % width }
+fn grid_y(index: i32, width: i32) -> i32 { index / width }
+fn grid_in_bounds(x: i32, y: i32, width: i32, height: i32) -> bool {
+  x >= 0 && y >= 0 && x < width && y < height
+}

@@ -1,0 +1,44 @@
+/// Generic functions: one template, several concrete types (monomorphised).
+/// Run with:  romeo run examples/generics.romeo
+
+struct Pair { left: i32, right: i32 }
+
+/// Return the larger of two values of the same type.
+fn max<T>(a: T, b: T) -> T {
+    if a > b { a } else { b }
+}
+
+/// Return the smaller value.
+fn min<T>(a: T, b: T) -> T {
+    if a < b { a } else { b }
+}
+
+/// Return the first element of a two-element array.
+fn first<T>(a: [T; 2]) -> T {
+    a[0]
+}
+
+/// Identity: the classic "does the type flow through?" helper.
+fn id<T>(x: T) -> T {
+    x
+}
+
+/// Print a value with a label; needs Stdio because it prints.
+fn show<T>(value: T, label: str) needs { Stdio } {
+    print(label + " = " + to_str(value))
+}
+
+fn main() needs { Stdio } {
+    show(max(3, 7), "max i32")
+    show(max(2.5, 1.5), "max f64")
+    show(max("apple", "banana"), "max str")
+    show(min(9, 4), "min i32")
+    show(first([10, 20]), "first i32 array")
+    show(first([1.25, 2.5]), "first f64 array")
+
+    // Struct pointers flow through generics: `copy` is the same struct as `p`.
+    let p = Pair { left: 1, right: 2 }
+    let copy = id(p)
+    copy.right = 42
+    show(p.right, "shared pair right")
+}

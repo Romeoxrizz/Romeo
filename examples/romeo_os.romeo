@@ -1,0 +1,271 @@
+fn factorial(n: i32) -> i32 {
+  let result = 1
+  let i = 2
+  while i <= n {
+    result *= i
+    i += 1
+  }
+  return result
+}
+
+fn gcd(a: i32, b: i32) -> i32 {
+  let x = a
+  let y = b
+  while y != 0 {
+    let remainder = x % y
+    x = y
+    y = remainder
+  }
+  return x
+}
+
+fn read_number() -> i32 needs { Stdio } {
+  let value = 0
+  let digits = 0
+  let reading = true
+  while reading {
+    let key = read_key()
+    if (key == 10 || key == 13) && digits > 0 {
+      write_char(10)
+      reading = false
+    } else if key >= 48 && key <= 57 && digits < 6 {
+      value = value * 10 + key - 48
+      digits += 1
+      write_char(key)
+    } else if (key == 8 || key == 127) && digits > 0 {
+      value /= 10
+      digits -= 1
+      write_char(8)
+      write_char(32)
+      write_char(8)
+    }
+  }
+  return value
+}
+
+fn read_name() -> i32 needs { Stdio } {
+  let value = 0
+  let factor = 1
+  let digits = 0
+  let reading = true
+  while reading {
+    let key = read_key()
+    if (key == 10 || key == 13) && digits > 0 {
+      write_char(10)
+      reading = false
+    } else if digits < 4 && ((key >= 97 && key <= 122) || (key >= 48 && key <= 57)) {
+      value += key * factor
+      digits += 1
+      if digits < 4 { factor *= 256 }
+      write_char(key)
+    }
+  }
+  return value
+}
+
+fn show_name(name: i32) needs { Stdio } {
+  let value = name
+  while value > 0 {
+    write_char(value % 256)
+    value /= 256
+  }
+  write_char(10)
+}
+
+fn step_task(id: i32) needs { Kernel } {
+  let state = task_state(id)
+  let acc = task_acc(id)
+  let kind = task_kind(id)
+  if state >= 10000 {
+    let finished = task_finish(id)
+  } else {
+    let updated = task_update(id, state + 1, acc + (state + 1) * kind)
+  }
+}
+
+fn next_command() -> i32 needs { Stdio, Kernel } {
+  let key = poll_key()
+  while key < 0 {
+    let id = task_next()
+    if id > 0 { step_task(id) }
+    key = poll_key()
+  }
+  return key
+}
+
+fn infer(x: i32) -> i32 needs { Kernel } {
+  let weights = mem_alloc(2)
+  if weights == 0 { return 0 }
+  let w = mem_set(weights, 0, 2)
+  let b = mem_set(weights, 1, 1)
+  let result = mem_get(weights, 0) * x + mem_get(weights, 1)
+  let freed = mem_free(weights)
+  return result
+}
+
+fn model_weight(index: i32, fallback: i32) -> i32 needs { Kernel } {
+  if fs_size(28270) >= 9 { return fs_get(28270, index) }
+  return fallback
+}
+
+fn relu(value: i32) -> i32 {
+  if value < 0 { return 0 }
+  return value
+}
+
+fn predict(x: i32, y: i32) -> i32 needs { Kernel } {
+  let h1 = relu(model_weight(0, 2) * x + model_weight(1, 1) * y + model_weight(2, 1))
+  let h2 = relu(model_weight(3, 1) * x + model_weight(4, 2) * y + model_weight(5, 1))
+  return model_weight(6, 3) * h1 + model_weight(7, 2) * h2 + model_weight(8, 1)
+}
+
+fn create_model() -> i32 needs { Kernel } {
+  if fs_size(28270) >= 0 { return 0 }
+  if fs_create(28270) == 0 { return 0 }
+  let a = fs_set(28270, 0, 2)
+  let b = fs_set(28270, 1, 1)
+  let c = fs_set(28270, 2, 1)
+  let d = fs_set(28270, 3, 1)
+  let e = fs_set(28270, 4, 2)
+  let f = fs_set(28270, 5, 1)
+  let g = fs_set(28270, 6, 3)
+  let h = fs_set(28270, 7, 2)
+  let i = fs_set(28270, 8, 1)
+  return 1
+}
+
+fn main() -> i32 needs { Stdio, Kernel } {
+  print("Romeo OS 3.0 Preview")
+  let commands = 0
+  let disk = fs_mount()
+  if disk == 1 { print("Disk mounted") } else { print("RAM files only") }
+  print("Commands: h help, f factorial, a add, g gcd, c count, q halt")
+  let running = true
+  while running {
+    write_char(62)
+    write_char(32)
+    let key = next_command()
+    if key != 10 && key != 13 { commands += 1 }
+    write_char(key)
+    write_char(10)
+    if key == 104 {
+      print("h help, f factorial, a add, g gcd, q halt")
+      print("m memory, t start tasks, j task results")
+      print("w write, r read, d delete, l list, p save disk")
+      print("i integer neuron, v free memory")
+      print("n neural network, b create model file, e edit file word")
+      print("z graphical desktop on x86_64")
+      print("y virtual page demonstration on x86_64")
+      print("Names use 1 to 4 lowercase letters or digits")
+    } else if key == 102 {
+      print("Factorial of 6")
+      print(factorial(6))
+    } else if key == 99 {
+      print(commands)
+    } else if key == 97 || key == 103 {
+      print("First number")
+      let first = read_number()
+      print("Second number")
+      let second = read_number()
+      print("Result")
+      if key == 97 { print(first + second) } else { print(gcd(first, second)) }
+    } else if key == 109 {
+      let block = mem_alloc(4)
+      if block == 0 { print("Allocation failed") } else {
+        let stored = mem_set(block, 2, 42)
+        print("Memory result")
+        print(mem_get(block, 2))
+        let freed = mem_free(block)
+      }
+    } else if key == 118 {
+      print("Free words")
+      print(mem_available())
+    } else if key == 116 {
+      let first = task_spawn(1)
+      let second = task_spawn(2)
+      print("Task handles")
+      print(first)
+      print(second)
+    } else if key == 106 {
+      print("Task 1 status and result")
+      print(task_status(1))
+      print(task_acc(1))
+      print("Task 2 status and result")
+      print(task_status(2))
+      print(task_acc(2))
+    } else if key == 119 {
+      print("File name")
+      let name = read_name()
+      let created = fs_create(name)
+      print("Value")
+      let value = read_number()
+      let saved = fs_set(name, 0, value)
+      if saved == 1 { print("File updated") } else { print("Write failed") }
+    } else if key == 114 {
+      print("File name")
+      let name = read_name()
+      if fs_size(name) < 0 { print("File not found") } else {
+        print("Value")
+        print(fs_get(name, 0))
+      }
+    } else if key == 100 {
+      print("File name")
+      let name = read_name()
+      if fs_delete(name) == 1 { print("File deleted") } else { print("File not found") }
+    } else if key == 108 {
+      print("Files")
+      let slot = 0
+      while slot < 16 {
+        let name = fs_name(slot)
+        if name != 0 { show_name(name) }
+        slot += 1
+      }
+    } else if key == 112 {
+      if fs_sync() == 1 { print("Disk saved") } else { print("Disk save unavailable") }
+    } else if key == 105 {
+      print("Neuron input")
+      let x = read_number()
+      print("Neuron result")
+      print(infer(x))
+    } else if key == 110 {
+      print("First number")
+      let x = read_number()
+      print("Second number")
+      let y = read_number()
+      print("Network result")
+      print(predict(x, y))
+    } else if key == 98 {
+      if create_model() == 1 { print("Model file created") } else { print("Model file exists or storage full") }
+    } else if key == 101 {
+      print("File name")
+      let name = read_name()
+      print("Word index")
+      let index = read_number()
+      print("Value")
+      let value = read_number()
+      if fs_set(name, index, value) == 1 { print("File updated") } else { print("Write failed") }
+    } else if key == 122 {
+      if gfx_available() == 1 {
+        print("Opening desktop")
+        let closed = desktop_open()
+        print("Desktop closed")
+      } else {
+        print("Graphics unavailable")
+      }
+    } else if key == 121 {
+      let page = vm_alloc()
+      if page == 0 { print("Virtual memory unavailable") } else {
+        let stored = vm_set(page, 0, 77)
+        print("Virtual page result")
+        print(vm_get(page, 0))
+        let released = vm_free(page)
+      }
+    } else if key == 113 {
+      print("Halting Romeo OS")
+      running = false
+    } else if key != 10 && key != 13 {
+      print("Unknown command")
+    }
+  }
+  return 0
+}

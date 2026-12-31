@@ -1,0 +1,68 @@
+use "growvec"
+use "hashmap"
+
+fn vector_growth() -> bool {
+  let v = grow_new(0)
+  for i in 0..1000 { grow_push(v, i) }
+  let ok = grow_len(v) == 1000
+  for i in 0..1000 {
+    let found = match grow_get(v, i) {
+      GrowItem::Present(value) => value == i,
+      GrowItem::Missing => false,
+    }
+    ok = ok && found
+  }
+  let invalid = grow_set(v, 1000, 0)
+  let changed = grow_set(v, 63, -7)
+  let popped = true
+  for i in 0..1000 {
+    let value = match grow_pop(v) {
+      GrowItem::Present(n) => n == 999 - i || (999 - i == 63 && n == -7),
+      GrowItem::Missing => false,
+    }
+    popped = popped && value
+  }
+  grow_push(v, 17)
+  let reused = match grow_get(v, 0) {
+    GrowItem::Present(n) => n == 17,
+    GrowItem::Missing => false,
+  }
+  grow_clear(v)
+  ok && !invalid && changed && popped && reused && grow_len(v) == 0
+}
+
+fn hash_growth() -> bool {
+  let m = hash_new(0)
+  let ok = true
+  for i in 0..1000 {
+    let fresh = hash_put(m, to_str(i), i)
+    ok = ok && fresh
+  }
+  for i in 0..1000 {
+    let found = match hash_get(m, to_str(i)) {
+      HashValue::Found(n) => n == i,
+      HashValue::Missing => false,
+    }
+    ok = ok && found
+  }
+  // Aa and BB collide under the polynomial hash.
+  let a = hash_put(m, "Aa", 1)
+  let b = hash_put(m, "BB", 2)
+  let replacement = hash_put(m, "Aa", 3)
+  let removed = hash_remove(m, "Aa")
+  let absent = match hash_get(m, "Aa") {
+    HashValue::Found(n) => false,
+    HashValue::Missing => true,
+  }
+  let collision_kept = match hash_get(m, "BB") {
+    HashValue::Found(n) => n == 2,
+    HashValue::Missing => false,
+  }
+  let missing = hash_remove(m, "absent")
+  ok && a && b && !replacement && removed && absent && collision_kept && !missing && hash_len(m) == 1001
+}
+
+fn main() needs { Stdio } {
+  print(vector_growth())
+  print(hash_growth())
+}

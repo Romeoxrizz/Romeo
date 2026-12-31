@@ -1,0 +1,15 @@
+#!romeo indent
+def prop_add_commutes(a: i32, b: i32) -> bool:
+    a + b == b + a
+
+def prop_bool_double_not(a: bool) -> bool:
+    !(!a) == a
+
+def prop_scale_identity(x: f64) -> bool:
+    x * 1.0 == x
+
+def workload() -> i32:
+    let total = 0
+    for i in 0..1000:
+        total += i
+    total

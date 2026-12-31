@@ -1,0 +1,9 @@
+fn approx_equal(a: f64, b: f64, tolerance: f64) -> bool {
+  let d = a-b
+  d >= -tolerance && d <= tolerance
+}
+fn approx_relative(a: f64, b: f64, tolerance: f64) -> bool {
+  let d = a-b
+  let scale = if b < 0.0 { -b } else { b }
+  d >= -tolerance*scale && d <= tolerance*scale
+}

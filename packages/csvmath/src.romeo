@@ -1,0 +1,2 @@
+fn csvmath_sum4(row: [f64; 4]) -> f64 { row[0]+row[1]+row[2]+row[3] }
+fn csvmath_mean4(row: [f64; 4]) -> f64 { csvmath_sum4(row)/4.0 }

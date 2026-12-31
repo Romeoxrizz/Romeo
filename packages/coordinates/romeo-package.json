@@ -1,0 +1,6 @@
+{
+  "name": "coordinates",
+  "version": "1.0.0",
+  "description": "Coordinate and screen transformations",
+  "entry": "src.romeo"
+}

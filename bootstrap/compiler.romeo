@@ -1,0 +1,197 @@
+fn same(a: str, b: str) -> bool {
+  if len(a) != len(b) {
+    return false
+  }
+  let i: i32 = 0
+  while i < len(a) {
+    if a[i] != b[i] {
+      return false
+    }
+    i += 1
+  }
+  return true
+}
+
+fn word(c: i32) -> bool {
+  return (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c == 95
+}
+
+fn space(c: i32) -> bool {
+  return c == 32 || c == 9 || c == 13
+}
+
+fn skip(s: str, start: i32) -> i32 {
+  let i: i32 = start
+  while i < len(s) && space(s[i]) {
+    i += 1
+  }
+  return i
+}
+
+fn token_end(s: str, start: i32) -> i32 {
+  if start >= len(s) {
+    return len(s)
+  }
+  let i: i32 = start + 1
+  if s[start] == 34 {
+    while i < len(s) && s[i] != 34 {
+      i += 1
+    }
+    if i < len(s) {
+      return i + 1
+    }
+    return i
+  }
+  if word(s[start]) {
+    while i < len(s) && word(s[i]) {
+      i += 1
+    }
+    return i
+  }
+  if i < len(s) {
+    let a: i32 = s[start]
+    let b: i32 = s[i]
+    if b == 61 || (a == 45 && b == 62) || (a == 38 && b == 38) || (a == 124 && b == 124) {
+      return i + 1
+    }
+  }
+  return i
+}
+
+fn emit_type(t: str) -> i32 needs { Stdio } {
+  if same(t, "i32") {
+    print("int32_t")
+  }
+  else if same(t, "bool") {
+    print("bool")
+  }
+  else if same(t, "str") {
+    print("r_string *")
+  }
+  else {
+    print("invalid_type")
+  }
+  return 0
+}
+
+fn emit_name(t: str) -> i32 needs { Stdio } {
+  if same(t, "print") {
+    print("r_print_string")
+  }
+  else if same(t, "len") {
+    print("r_len")
+  }
+  else if same(t, "slice") {
+    print("r_slice")
+  }
+  else if same(t, "to_str") {
+    print("r_str_i32")
+  }
+  else if same(t, "read_source") {
+    print("r_read_source")
+  }
+  else {
+    print(t)
+  }
+  return 0
+}
+
+fn emit_line(s: str) -> i32 needs { Stdio } {
+  let i: i32 = skip(s, 0)
+  if i == len(s) {
+    return 0
+  }
+  let last: i32 = len(s) - 1
+  while last >= 0 && space(s[last]) {
+    last -= 1
+  }
+  let condition: bool = false
+  while i < len(s) {
+    let end: i32 = token_end(s, i)
+    let t: str = slice(s, i, end)
+    let next: i32 = skip(s, end)
+    if same(t, "fn") {
+      let name_end: i32 = token_end(s, next)
+      let scan: i32 = skip(s, name_end)
+      while scan < len(s) && !same(slice(s, scan, token_end(s, scan)), "->") {
+        scan = skip(s, token_end(s, scan))
+      }
+      let ret_start: i32 = skip(s, token_end(s, scan))
+      let ignored: i32 = emit_type(slice(s, ret_start, token_end(s, ret_start)))
+      print(slice(s, next, name_end))
+      i = skip(s, name_end)
+      continue
+    }
+    if same(t, "let") {
+      i = next
+      continue
+    }
+    if same(t, "->") {
+      i = skip(s, token_end(s, next))
+      continue
+    }
+    if same(t, "needs") {
+      while next < len(s) && s[next] != 125 {
+        next = skip(s, token_end(s, next))
+      }
+      i = skip(s, next + 1)
+      continue
+    }
+    if next < len(s) && s[next] == 58 {
+      let type_start: i32 = skip(s, next + 1)
+      let type_end: i32 = token_end(s, type_start)
+      let ignored: i32 = emit_type(slice(s, type_start, type_end))
+      print(t)
+      i = skip(s, type_end)
+      continue
+    }
+    if same(t, "if") || same(t, "while") {
+      print(t)
+      print("(")
+      condition = true
+    } else if same(t, "{") {
+      if condition {
+        print(")")
+        condition = false
+      }
+      print(t)
+    } else if next < len(s) && s[next] == 91 {
+      let sub: i32 = skip(s, next + 1)
+      let sub_end: i32 = token_end(s, sub)
+      print("r_byte(")
+      print(t)
+      print(",")
+      print(slice(s, sub, sub_end))
+      print(")")
+      i = skip(s, token_end(s, skip(s, sub_end)))
+      continue
+    } else if s[i] == 34 {
+      print("r_string_new(")
+      print(t)
+      print(",")
+      print(to_str(end - i - 2))
+      print(")")
+    } else {
+      let ignored: i32 = emit_name(t)
+    }
+    i = next
+  }
+  if last >= 0 && s[last] != 123 && s[last] != 125 {
+    print(";")
+  }
+  return 0
+}
+
+fn main() -> i32 needs { Stdio } {
+  let source: str = read_source()
+  let start: i32 = 0
+  while start < len(source) {
+    let end: i32 = start
+    while end < len(source) && source[end] != 10 {
+      end += 1
+    }
+    let ignored: i32 = emit_line(slice(source, start, end))
+    start = end + 1
+  }
+  return 0
+}

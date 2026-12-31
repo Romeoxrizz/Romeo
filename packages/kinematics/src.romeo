@@ -1,0 +1,6 @@
+fn kinematics_velocity(initial: f64, acceleration: f64, time: f64) -> f64 {
+  initial+acceleration*time
+}
+fn kinematics_position(start: f64, velocity: f64, acceleration: f64, time: f64) -> f64 {
+  start+velocity*time+0.5*acceleration*time*time
+}

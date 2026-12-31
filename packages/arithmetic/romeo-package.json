@@ -1,0 +1,6 @@
+{
+  "name": "arithmetic",
+  "version": "1.0.0",
+  "description": "Integer arithmetic helpers",
+  "entry": "src.romeo"
+}

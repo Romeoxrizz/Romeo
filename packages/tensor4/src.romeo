@@ -1,0 +1,26 @@
+fn tensor4_dot(a: [f64; 4], b: [f64; 4]) -> f64 {
+  let sum = 0.0
+  for i in 0..4 { sum += a[i] * b[i] }
+  sum
+}
+fn tensor4_relu(a: [f64; 4]) -> [f64; 4] {
+  let out = [0.0; 4]
+  for i in 0..4 { if a[i] > 0.0 { out[i] = a[i] } }
+  out
+}
+fn tensor4_matvec(m: [f64; 16], x: [f64; 4]) -> [f64; 4] {
+  let out = [0.0; 4]
+  for r in 0..4 {
+    for c in 0..4 { out[r] = out[r] + m[r*4+c] * x[c] }
+  }
+  out
+}
+fn tensor4_matmul(a: [f64; 16], b: [f64; 16]) -> [f64; 16] {
+  let out = [0.0; 16]
+  for r in 0..4 {
+    for c in 0..4 {
+      for k in 0..4 { out[r*4+c] = out[r*4+c] + a[r*4+k] * b[k*4+c] }
+    }
+  }
+  out
+}

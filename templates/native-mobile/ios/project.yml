@@ -1,0 +1,19 @@
+name: RomeoApp
+options:
+  bundleIdPrefix: com.romeo
+targets:
+  RomeoApp:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: RomeoApp
+        excludes: [Resources]
+      - path: RomeoApp/Resources
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.romeo.app
+        SWIFT_VERSION: "5.0"

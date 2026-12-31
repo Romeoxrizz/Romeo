@@ -1,0 +1,17 @@
+fn ml_dot4(a: [f64; 4], b: [f64; 4]) -> f64 {
+  let total = 0.0
+  for i in 0..4 { total += a[i] * b[i] }
+  total
+}
+fn ml_relu(x: f64) -> f64 { if x > 0.0 { x } else { 0.0 } }
+fn ml_linear4(features: [f64; 4], weights: [f64; 4], bias: f64) -> f64 {
+  ml_dot4(features, weights) + bias
+}
+fn ml_mse4(predicted: [f64; 4], actual: [f64; 4]) -> f64 {
+  let total = 0.0
+  for i in 0..4 {
+    let delta = predicted[i] - actual[i]
+    total += delta * delta
+  }
+  total / 4.0
+}

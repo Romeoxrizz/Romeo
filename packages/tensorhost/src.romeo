@@ -1,0 +1,13 @@
+// Handles are JSON-encoded strings returned by the tensor host.
+// Payloads and results use JSON text so handles can be passed back directly.
+fn th_new(spec: str) -> str needs { Host } { host_call("tensor_new", spec) }
+fn th_add(a: str, b: str) -> str needs { Host } { host_call("tensor_add", "[" + a + "," + b + "]") }
+fn th_mul(a: str, b: str) -> str needs { Host } { host_call("tensor_mul", "[" + a + "," + b + "]") }
+fn th_matmul(a: str, b: str) -> str needs { Host } { host_call("tensor_matmul", "[" + a + "," + b + "]") }
+fn th_relu(a: str) -> str needs { Host } { host_call("tensor_relu", a) }
+fn th_sum(a: str) -> str needs { Host } { host_call("tensor_sum", a) }
+fn th_backward(a: str) -> str needs { Host } { host_call("tensor_backward", a) }
+fn th_grad(a: str) -> str needs { Host } { host_call("tensor_grad", a) }
+fn th_values(a: str) -> str needs { Host } { host_call("tensor_values", a) }
+fn th_item(a: str) -> str needs { Host } { host_call("tensor_item", a) }
+fn th_clear() -> str needs { Host } { host_call("tensor_clear", "null") }

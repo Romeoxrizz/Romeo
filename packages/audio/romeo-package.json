@@ -1,0 +1,6 @@
+{
+  "name": "audio",
+  "version": "1.0.0",
+  "description": "Audio sample mixing and gain",
+  "entry": "src.romeo"
+}

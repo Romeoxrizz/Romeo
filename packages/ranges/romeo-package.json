@@ -1,0 +1,6 @@
+{
+  "name": "ranges",
+  "version": "1.0.0",
+  "description": "Interval calculations",
+  "entry": "src.romeo"
+}

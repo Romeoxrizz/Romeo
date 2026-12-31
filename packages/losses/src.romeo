@@ -1,0 +1,13 @@
+fn losses_squared(predicted: f64, actual: f64) -> f64 {
+  let d = predicted-actual
+  d*d
+}
+fn losses_absolute(predicted: f64, actual: f64) -> f64 {
+  let d = predicted-actual
+  if d < 0.0 { -d } else { d }
+}
+fn losses_mae4(predicted: [f64; 4], actual: [f64; 4]) -> f64 {
+  let total = 0.0
+  for i in 0..4 { total += losses_absolute(predicted[i], actual[i]) }
+  total/4.0
+}

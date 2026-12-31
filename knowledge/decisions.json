@@ -1,0 +1,905 @@
+{
+  "schema": "romeo-kb-decisions@1",
+  "kbVersion": "kb-2026-12-30.6",
+  "date": "2026-12-30",
+  "statuses": [
+    "implemented",
+    "future",
+    "experimental",
+    "rejected"
+  ],
+  "areas": [
+    "strings",
+    "iteration",
+    "process",
+    "generics",
+    "memory",
+    "errors",
+    "types",
+    "syntax",
+    "pattern-matching",
+    "metaprogramming",
+    "dispatch",
+    "compiler",
+    "tooling",
+    "concurrency",
+    "collections",
+    "packaging",
+    "interop",
+    "translation",
+    "verification"
+  ],
+  "decisions": [
+    {
+      "id": "K-001",
+      "title": "Byte-based strings: s[i], ordering, and helper builtins",
+      "status": "implemented",
+      "implementedIn": "0.4.0",
+      "area": "strings",
+      "sources": [
+        "python-docs",
+        "rust-reference",
+        "go-spec",
+        "julia-docs",
+        "swift-book",
+        "wasm-spec"
+      ],
+      "origin": "Python and Go index/slice strings with byte- or code-point-based rules, Rust distinguishes bytes from str and panics on non-char boundaries, Julia indexes characters, and Swift indexes grapheme clusters. Romeo stores strings as [len:i32][UTF-8 bytes] in linear memory, so byte operations match the representation directly.",
+      "purpose": "Give Romeo real text processing with predictable, O(1) costs that line up with len() and with the in-memory layout, without adding a new value type or a hidden character abstraction.",
+      "benefits": [
+        "s[i] -> i32 is O(1) and returns the raw byte, so byte offsets from len(), slice() and index_of() agree with each other.",
+        "Byte-wise ordering gives a total order on str via the new str_cmp host import; UTF-8 byte order matches code-point order.",
+        "contains, starts_with, ends_with, index_of and slice cover the common text tasks programs need first.",
+        "All helpers are pure (no effect needed) and rely on the existing out_of_bounds import for reporting. Strings stay immutable, so slicing never mutates the source."
+      ],
+      "limitations": [
+        "s[i] is a byte, not a character; multi-byte text needs decoding helpers (future stdlib).",
+        "slice bounds errors are host-thrown runtime errors because Romeo has no Result type yet (K-004).",
+        "Strings are immutable and the bump allocator never frees, so building text in a loop allocates until exit.",
+        "No Unicode normalization, case folding, grapheme clusters or code-point iteration yet."
+      ],
+      "licenseConsideration": "The behaviour is specified by Romeo and implemented from scratch (src/checker.js, src/wasm.js, src/runner.js); no source code or documentation prose from any researched project is copied. Their licenses permit study (PSF-2.0, MIT/Apache-2.0, BSD-3-Clause, MIT, Apache-2.0 with exceptions, W3C/Apache-2.0).",
+      "romeoDesign": "s[i] returns byte 0..255 as i32; target and index are evaluated once (target first); the length is loaded from the string header and the index is checked with an unsigned compare against len, calling out_of_bounds(index, len) and trapping on failure. <, <=, >, >= on two str values call str_cmp(a, b) -> -1/0/1 and compare the result with 0. New builtins call new host imports appended after out_of_bounds: str_contains (9), str_starts_with (10), str_ends_with (11), str_index_of (12), str_slice (13); str_cmp is 8. slice(s, start, end) uses a half-open byte range; the host validates 0 <= start <= end <= len, throws 'slice out of bounds: start S, end E, length L', and copies the bytes into a new string allocated with __alloc. index_of returns a byte offset or -1 (empty needle -> 0). Assignment to a string index is rejected, and the new names are protected builtins. Constant expressions fold str comparisons by byte order (not JavaScript UTF-16 order).",
+      "performance": "s[i] is a header load, an unsigned compare and one i32.load8_u. Ordering is one host import call; slicing copies only the requested bytes once. contains/starts_with/ends_with/index_of scan raw bytes without decoding. 0.4 module sizes and compile times are recorded in docs/ROMEO_BENCHMARKS.md.",
+      "safety": "Every index and slice range is bounds-checked (unsigned comparison catches negative indexes). Strings are immutable, and the host re-validates slice arguments so a hand-written module cannot make it read out of bounds. Invalid UTF-8 slices stay as bytes; printing them replaces undecodable bytes with U+FFFD instead of crashing. String helpers have no authority beyond reading module memory and allocating through __alloc.",
+      "cost": "Six appended host imports, five builtins, one emitter path for string indexing and one for string comparisons; about 70 lines in the runner and 6 new tests groups. The compiler remains dependency-free.",
+      "compatibility": "Additive for existing programs; ABI imports 8..13 are appended so 0.2/0.3 indices are unchanged. Two diagnostics changed wording ('only arrays and strings can be indexed'; comparisons now mention str) and the matching assertions in test/romeo.test.js were updated and recorded in CHANGELOG.md.",
+      "evidence": [
+        "docs/ROMEO_SPEC.md",
+        "docs/ROMEO_SECURITY.md",
+        "src/checker.js",
+        "src/wasm.js",
+        "src/runner.js",
+        "test/strings_iter.test.js",
+        "examples/text.romeo"
+      ],
+      "date": "2026-12-30"
+    },
+    {
+      "id": "K-002",
+      "title": "for x in array: element iteration for fixed-size arrays",
+      "status": "implemented",
+      "implementedIn": "0.4.0",
+      "area": "iteration",
+      "sources": [
+        "go-spec",
+        "rust-reference",
+        "python-docs",
+        "zig-docs"
+      ],
+      "origin": "Go's for ... range, Rust's for x in iterator, Python's for x in list and Zig's for (slice) |x| all make element iteration the default loop. Romeo 0.2/0.3 only had integer range loops (`for i in a..b`), forcing manual indexing for every array walk.",
+      "purpose": "Let programs visit each element of an array without manual index arithmetic and off-by-one mistakes, while keeping Romeo's static-length arrays and simple Wasm codegen.",
+      "benefits": [
+        "Readable loops over arrays of i32, f64, bool, str, structs, enums and nested arrays.",
+        "The iterable is evaluated exactly once, and its length N is a compile-time constant, so no runtime bounds check is emitted.",
+        "break, continue and return behave as in range loops; continue still advances the hidden counter.",
+        "The loop variable is scoped to the loop, may shadow an outer variable, and assigning to it never writes back to the array."
+      ],
+      "limitations": [
+        "Only arrays can be iterated: no strings (use for i in 0..len(s)), no ranges as values, no custom iterators, no growable lists (K-017).",
+        "The element is copied into the loop variable each iteration; for str/array/struct/enum elements that copies a pointer, so field writes through the loop variable still alias the element (documented and tested).",
+        "There is no index variable in for-in; use for i in 0..len(a) when the index is needed.",
+        "Mutating the array during iteration is allowed and visible on later iterations; there is no iterator invalidation check."
+      ],
+      "licenseConsideration": "The syntax and semantics are common to many languages and were written from scratch; no code or prose copied.",
+      "romeoDesign": "Parser: `for IDENT in expr {` parses as forEach { varName, iterable, body } when the token after the header expression is '{' (otherwise the existing '..' / '..=' range path runs). Checker: the iterable must have an array type [T; N] (diagnostic 'for-in loop needs an array, found X'); the loop variable is bound to T in a scope wrapped around the body; loopDepth is incremented so break/continue work; the body must be void ('a for-in body must not produce a value (found X)'). Emitter: evaluate the iterable once into a local, keep a hidden counter and use the compile-time N, compute ptr + (i << shift) (shift 2 for 4-byte slots, 3 for f64), load the element into a fresh local bound to the loop variable, and wrap the body in a hidden continue block so continue reaches the increment.",
+      "performance": "Per element: one shift, add, load, compare, branch if, increment and branch. Iterable evaluated once. Empty arrays (N == 0) exit after one test. No host import or runtime helper is involved.",
+      "safety": "The counter is checked unsigned against the compile-time length and each slot load uses the array's slot stride and element type, so the generated code cannot read outside the array. Scalar element copies cannot corrupt the array; pointer elements alias by design, matching arrays, structs and enums elsewhere in Romeo.",
+      "cost": "One parser branch, one checker case and one emitter case (about 50 lines); one body-error message; one new test file section.",
+      "compatibility": "Additive: range for loops parse and behave exactly as before. A malformed for header now reports \"expected '..', '..=' or '{' after the for-in expression\". No ABI change.",
+      "evidence": [
+        "docs/ROMEO_SPEC.md",
+        "src/parser.js",
+        "src/checker.js",
+        "src/wasm.js",
+        "test/strings_iter.test.js",
+        "examples/text.romeo"
+      ],
+      "date": "2026-12-30"
+    },
+    {
+      "id": "K-003",
+      "title": "Versioned, searchable knowledge base with validated decisions",
+      "status": "implemented",
+      "implementedIn": "0.4.0",
+      "area": "process",
+      "sources": [
+        "tree-sitter",
+        "rust",
+        "blood"
+      ],
+      "origin": "The 2026-12-30 research brief asks for continuous research backed by a searchable, versioned knowledge base with source links, feature comparisons and implementation decisions, retrieved by AI instead of loading all documentation into one prompt. Tree-sitter's queryable trees, rust-analyzer's reuse of indexed data and Blood's incremental checking are the tooling precedents.",
+      "purpose": "Keep every research claim and design decision in small, validated, queryable files stored next to the compiler, so the project's reasoning is versioned with the code.",
+      "benefits": [
+        "One source of truth for sources, licenses, verification dates, per-topic findings and Adopt/Improve/Reject decisions.",
+        "Automated validation in the test suite keeps IDs unique, dates ISO, licenses non-empty, decision-to-source references valid and evidence paths real.",
+        "Search returns only matching records instead of a whole corpus, which keeps retrieval cheap for humans and AI agents.",
+        "Versioned (kb-YYYY-MM-DD.N) and changelogged alongside compiler releases."
+      ],
+      "limitations": [
+        "Findings are engineering summaries: URLs, repository metadata and license files were network-verified on the retrieval date, not every sentence of every document.",
+        "Search is simple ranked substring matching, not semantic/embedding search.",
+        "KB version bumps are manual; there is no git hook."
+      ],
+      "licenseConsideration": "The KB stores metadata, links and original summaries only, with license evidence per source; no third-party prose is copied. Source projects keep their own licenses.",
+      "romeoDesign": "knowledge/sources.json (schema romeo-kb-sources@1, 18 sources, 12 research topics), knowledge/decisions.json (schema romeo-kb-decisions@1, K-001..K-022), knowledge/CHANGELOG.md and knowledge/README.md. tools/kb.mjs uses only Node built-ins and provides validate, search <query>, list and show <id> plus --json. test/knowledge.test.js validates the schema, unique IDs, https URLs, licenses, dates, decision references, evidence paths, search ranking and CLI exit codes. The runtime compiler never reads the KB.",
+      "performance": "validate/search run in milliseconds over tens of records and are not part of compilation or the playground bundle (only tools/ imports the KB).",
+      "safety": "No secrets or credentials are stored; validation fails loudly on broken references so a decision cannot cite missing evidence.",
+      "cost": "Three data files, one README, about 160 lines of tool code and one test file; zero runtime dependencies.",
+      "compatibility": "Tooling only; no language or ABI change. package.json gains the kb script.",
+      "evidence": [
+        "knowledge/README.md",
+        "knowledge/sources.json",
+        "knowledge/decisions.json",
+        "knowledge/CHANGELOG.md",
+        "tools/kb.mjs",
+        "test/knowledge.test.js"
+      ],
+      "date": "2026-12-30"
+    },
+    {
+      "id": "K-004",
+      "title": "Generics (parametric functions and types), monomorphised",
+      "status": "implemented",
+      "area": "generics",
+      "sources": [
+        "rust-reference",
+        "go-spec",
+        "zig-docs",
+        "swift-book"
+      ],
+      "origin": "Rust generics with trait bounds, Go 1.18 type parameters with constraints, Swift generics and Zig comptime type parameters. generics are the missing prerequisite for Option<T>, Result<T, E>, List<T> and Map<K, V>.",
+      "purpose": "Type-safe reusable functions and data types without duplicating source for each element type.",
+      "benefits": [
+        "Option<T> and Result<T, E> can replace null and exceptions as library types (K-006, K-007).",
+        "Typed growable lists, maps and iterators become expressible (K-017).",
+        "Monomorphisation gives zero runtime type overhead in Wasm."
+      ],
+      "limitations": [
+        "No constraints/traits: a generic body may only use operations valid for every concrete type it is instantiated with.",
+        "Type arguments at function call sites are inferred only; only enum constructors accept explicit `Name::<...>::Variant` syntax.",
+        "Nullary generic enum variants need an expected type (let annotation, return type, field, ...) or explicit type arguments.",
+        "Monomorphisation grows code size and compile time with each distinct instantiation (capped at 256 function and 256 type instances per program)."
+      ],
+      "licenseConsideration": "Design research from MIT/Apache-2.0 and BSD-3-Clause documentation; no code to reuse.",
+      "romeoDesign": "Implemented in 0.5.0 for functions and types. `fn name<T, U>(...)` and `struct`/`enum` declarations may declare type parameters; type arguments are inferred at call sites (functions, struct literals, enum constructors) and from expected types (let annotations, assignments, returns, fields, array elements, branches, generic call results). Enum constructors also accept explicit type arguments (`Option::<i32>::None`). The checker monomorphises each distinct instantiation (function clones with fully annotated ASTs named `max<i32>`; concrete type shells `Option<i32>` cached with substituted layouts) and the Wasm backend emits one function per instance with no runtime type information. Struct/enum type instances are capped at 256 per program. Trait constraints, associated types and explicit type arguments at function call sites are not implemented.",
+      "performance": "Compile time and module size grow with the number of distinct instantiations; generated code has no runtime type parameters.",
+      "safety": "Type checking per instantiation prevents type confusion; no dynamic type tags need to be added.",
+      "cost": "High: type-parameter parsing, a substitution/unification layer, layout of generic structs/enums, exhaustiveness with type parameters, codegen and a large test matrix.",
+      "compatibility": "Syntactic addition; programs without type parameters are unaffected.",
+      "evidence": [
+        "src/lexer.js",
+        "src/parser.js",
+        "src/checker.js",
+        "src/index.js",
+        "src/wasm.js",
+        "test/generics.test.js",
+        "test/generic_types.test.js",
+        "examples/generics.romeo",
+        "examples/option_result.romeo",
+        "docs/ROMEO_SPEC.md"
+      ],
+      "date": "2026-12-30",
+      "implementedIn": "0.5.0"
+    },
+    {
+      "id": "K-005",
+      "title": "Memory reclamation without a tracing GC (ownership or reference counting)",
+      "status": "future",
+      "area": "memory",
+      "sources": [
+        "rust-reference",
+        "blood",
+        "swift-book",
+        "zig-docs",
+        "wasm-spec"
+      ],
+      "origin": "Rust's ownership/borrowing, Blood's ownership without GC or lifetime parameters, Swift's ARC, Zig's explicit allocators. Romeo 0.2-0.4 uses a leak-safe bump allocator: nothing is freed.",
+      "purpose": "Keep long-running and allocation-heavy programs within bounded memory without a garbage collector or a heavy runtime in Wasm.",
+      "benefits": [
+        "Bounded memory for loops that build strings, arrays or structs.",
+        "No GC pauses or GC runtime shipped in every module.",
+        "Keeps uaf/double-free impossible if the chosen mechanism is verified."
+      ],
+      "limitations": [
+        "Ownership checking is a multi-year effort: Blood's README itself warns its ownership checker is pre-alpha with known gaps.",
+        "Reference counting needs compiler-inserted retains/releases and a cycle policy; Swift shows retain cycles are a usability hazard.",
+        "Region/arena schemes are simple but restrict escape patterns.",
+        "Any scheme must not require a hidden heap for pure scalar programs or weaken bounds checks."
+      ],
+      "licenseConsideration": "Concepts from MIT, MIT OR Apache-2.0 and Apache-2.0 sources; no code copied.",
+      "romeoDesign": "Keep the bump allocator until an RFC with a verified design exists. Evaluate in order: (a) scope-based/arena hints for slices and temporaries, (b) compiler-inserted reference counting with explicit weak/acyclic rules, (c) ownership with dataflow checking focused on Romeo's value model (no references to locals). Start with a memory-growth test harness (docs/ROMEO_BENCHMARKS.md) so any prototype is measured, not asserted.",
+      "performance": "Reference counting adds per-assignment traffic; ownership is zero-runtime-cost in theory but increases compile time; arenas are cheap. Measure before choosing.",
+      "safety": "Any design must keep 'no dangling pointers' and bounds checks; unsafe escape hatches would need a separate security review.",
+      "cost": "Very high; touches every expression, the checker's type model and codegen.",
+      "compatibility": "Must preserve existing pointer semantics for aliases or introduce a breaking change with a major version and migration notes.",
+      "evidence": [],
+      "date": "2026-12-30"
+    },
+    {
+      "id": "K-006",
+      "title": "Exceptions (throw/catch) as a language mechanism",
+      "status": "rejected",
+      "area": "errors",
+      "sources": [
+        "python-docs",
+        "rust-reference",
+        "go-spec",
+        "swift-book"
+      ],
+      "origin": "Python exceptions, Swift's throws, Julia's throw and Go's panic/recover offer non-local error propagation.",
+      "purpose": "Concise propagation of errors without threading return values through every caller.",
+      "benefits": [
+        "Short call sites for rare errors.",
+        "Familiar to Python/Java/Swift developers."
+      ],
+      "limitations": [
+        "Hidden control flow makes error paths and effects hard to audit.",
+        "In Wasm ahead-of-time output it needs unwind tables or traps, neither of which fits Romeo's small emitter.",
+        "It conflicts with explicit effect declarations and with error-path testing."
+      ],
+      "licenseConsideration": "No code or text reused; decision based on documented trade-offs.",
+      "romeoDesign": "Rejected. Errors are values: when generics exist (K-004), Result<T, E> enums will carry expected failures through return types. Runtime traps (divide by zero, array/string bounds, slice errors) remain host-thrown JS errors at the import boundary and cannot be caught in Romeo; they are documented in docs/ROMEO_SECURITY.md.",
+      "performance": "Avoids unwind tables and hidden exception frames; expected errors take the ordinary return path.",
+      "safety": "Explicit error values are visible in types and exhaustively matchable (existing enum/match machinery).",
+      "cost": "Zero to reject; adding Result later is a generics feature.",
+      "compatibility": "None; nothing to remove.",
+      "evidence": [],
+      "date": "2026-12-30"
+    },
+    {
+      "id": "K-007",
+      "title": "A bare null value or implicit nullability",
+      "status": "rejected",
+      "area": "types",
+      "sources": [
+        "swift-book",
+        "rust-reference",
+        "go-spec"
+      ],
+      "origin": "Swift optionals (T?), Rust Option<T>, Go's nil for pointers/interfaces/maps/slices and Python None.",
+      "purpose": "Model the absence of a value.",
+      "benefits": [
+        "Explicit optional types force callers to handle absence.",
+        "No hidden null dereferences."
+      ],
+      "limitations": [
+        "Untyped nil/null is a notorious source of runtime crashes.",
+        "Romeo has no references to locals or nullable pointers, so a bare null has no safe meaning today."
+      ],
+      "licenseConsideration": "No code reused.",
+      "romeoDesign": "Rejected as a bare literal. Absence will be modelled as Option<T> (an enum with Some(T)/None) once generics exist (K-004); pointers in Romeo are always valid heap objects created by constructors, and there is no unsafe channel to forge one.",
+      "performance": "Option<T> may add a tag byte at the IR level; measured when implemented.",
+      "safety": "Removes null-dereference faults by construction.",
+      "cost": "None now; Option waits on K-004.",
+      "compatibility": "None.",
+      "evidence": [],
+      "date": "2026-12-30"
+    },
+    {
+      "id": "K-008",
+      "title": "Truthiness (implicit conversion of values to bool in conditions)",
+      "status": "rejected",
+      "area": "types",
+      "sources": [
+        "python-docs",
+        "go-spec",
+        "rust-reference",
+        "swift-book"
+      ],
+      "origin": "Python treats 0, empty strings, empty containers and None as false; C/C++ and JavaScript have similar coercions. Go, Rust and Swift require bool.",
+      "purpose": "Shorter conditions such as `if s` or `if n`.",
+      "benefits": [
+        "Terser conditions in scripting code."
+      ],
+      "limitations": [
+        "Hides intent and type errors (for example an i32 used where a condition was meant).",
+        "Complicates the type system and Wasm comparison code."
+      ],
+      "licenseConsideration": "No code reused.",
+      "romeoDesign": "Rejected. Every condition (if, while, &&, ||, !) requires bool; Romeo already rejects non-bool conditions with explicit diagnostics. Programs write `if len(s) > 0`, `if n != 0`.",
+      "performance": "No conversion code emitted.",
+      "safety": "Type errors are caught at compile time.",
+      "cost": "None.",
+      "compatibility": "Unchanged from 0.1-0.3.",
+      "evidence": [],
+      "date": "2026-12-30"
+    },
+    {
+      "id": "K-009",
+      "title": "Implicit numeric coercion and overloading between i32 and f64",
+      "status": "rejected",
+      "area": "types",
+      "sources": [
+        "python-docs",
+        "go-spec",
+        "zig-docs",
+        "rust-reference"
+      ],
+      "origin": "Python promotes int to float implicitly; Go allows untyped constants and explicit conversions; Zig and Rust require explicit casts between integer and float types.",
+      "purpose": "Make mixed arithmetic like `1 + 2.0` just work.",
+      "benefits": [
+        "Fewer casts in numeric code."
+      ],
+      "limitations": [
+        "Silent precision loss and surprising result types.",
+        "Complicates operator typing and Wasm codegen, especially with overloads and constants."
+      ],
+      "licenseConsideration": "No code reused.",
+      "romeoDesign": "Rejected. Mixed i32/f64 operators are type errors; conversion is explicit with `as` (i32 -> f64 exact; f64 -> i32 saturating, matching Wasm i32.trunc_sat_f64_s). Integer literals must fit i32. Constants fold with the same rules.",
+      "performance": "Explicit casts have direct Wasm instructions; no promotion checks at runtime.",
+      "safety": "Avoids accidental truncation and precision bugs; saturating casts never trap.",
+      "cost": "None.",
+      "compatibility": "Unchanged from 0.2.",
+      "evidence": [],
+      "date": "2026-12-30"
+    },
+    {
+      "id": "K-010",
+      "title": "Structural equality and printing for arrays, structs and enums",
+      "status": "future",
+      "area": "types",
+      "sources": [
+        "rust-reference",
+        "python-docs",
+        "swift-book"
+      ],
+      "origin": "Rust derives PartialEq/Debug, Python uses __eq__/__repr__, Swift uses Equatable/CustomStringConvertible synthesis.",
+      "purpose": "Compare aggregates by value and print them for debugging.",
+      "benefits": [
+        "Natural `p == q` and `print(p)` for user types.",
+        "Better diagnostics and tests."
+      ],
+      "limitations": [
+        "Recursive data structures can form cycles; naive structural equality/printing can loop forever or blow the stack.",
+        "Pointer equality (what == does for strings today is content equality) versus field equality must be chosen deliberately.",
+        "Generated code must be emitted for each type or interpreted at runtime; both add compiler complexity."
+      ],
+      "licenseConsideration": "No code reused.",
+      "romeoDesign": "Deferred. 0.3/0.4 explicitly reject `==`/`!=` on arrays, structs and enums with 'not implemented yet' messages, and print/to_str reject them. A future design should define content equality, a cycle policy (trap or depth limit) and deterministic formatting, then test cyclic cases. Do not silently add reference equality.",
+      "performance": "Field-wise comparison is O(size); printing needs allocation and formatting helpers.",
+      "safety": "Cycle handling is required to avoid non-termination on recursive values.",
+      "cost": "Medium-high: compiler-generated helpers, repr formatting, tests for cycles and nested aggregates.",
+      "compatibility": "Additive to currently rejected operations.",
+      "evidence": [],
+      "date": "2026-12-30"
+    },
+    {
+      "id": "K-011",
+      "title": "Richer pattern matching: or-patterns, guards and reachability analysis",
+      "status": "future",
+      "area": "pattern-matching",
+      "sources": [
+        "rust-reference",
+        "swift-book",
+        "julia-docs"
+      ],
+      "origin": "Rust's | alternatives, `if let` chains and match guards; Swift's `where` guards and exhaustive switch; Romeo 0.3 has literal/binding/wildcard/nested enum patterns and syntactic exhaustiveness only.",
+      "purpose": "Reduce repetitive match arms and diagnose dead arms.",
+      "benefits": [
+        "Shorter matches for shared arm bodies.",
+        "Guards make ranges and computed conditions expressible.",
+        "Unreachable-arm warnings catch mistakes."
+      ],
+      "limitations": [
+        "Guarded arms are not exhaustive; the exhaustiveness algorithm must stay sound.",
+        "Or-patterns with bindings need consistent binding sets.",
+        "Unreachable analysis must be conservative to avoid false warnings."
+      ],
+      "licenseConsideration": "No code reused.",
+      "romeoDesign": "Extend the existing source-order arm semantics. Proposed: `pat | pat =>`, `pat if cond =>` (guard evaluated after bindings, a failing guard falls through to the next arm, so it never counts for exhaustiveness), and a conservative unreachable-arm warning. Keep the current checker's guarantee that a non-exhaustive match is rejected, with an `unreachable` Wasm backstop. Not scheduled.",
+      "performance": "Negligible runtime effect; compile-time exhaustiveness work grows with pattern count.",
+      "safety": "Soundness requirement: any new pattern form must have a precise coverage test before it is accepted.",
+      "cost": "Medium: pattern grammar, coverage matrices, codegen for guards and duplicated bindings.",
+      "compatibility": "Additive syntax; existing matches keep their meaning and diagnostics.",
+      "evidence": [],
+      "date": "2026-12-30"
+    },
+    {
+      "id": "K-012",
+      "title": "Compile-time metaprogramming (comptime evaluation or hygienic macros)",
+      "status": "experimental",
+      "area": "metaprogramming",
+      "sources": [
+        "zig-docs",
+        "rust-reference",
+        "julia-docs"
+      ],
+      "origin": "Zig's comptime parameters, Rust's declarative and procedural macros, Julia's macros and eval.",
+      "purpose": "Generate specialised code and data structures without a textual preprocessor.",
+      "benefits": [
+        "Library-defined abstractions that specialise at compile time (for example derive-like helpers).",
+        "Avoids copy-paste for repeated definitions."
+      ],
+      "limitations": [
+        "Comptime is a language-wide execution model with termination and sandbox questions.",
+        "Macros complicate tooling, error messages and translation frontends.",
+        "Julia-style eval blurs compile time and runtime."
+      ],
+      "licenseConsideration": "No code reused.",
+      "romeoDesign": "Experimental. If ever adopted, prefer a small typed compile-time function evaluator with an instruction/step limit over textual macros, and evaluate it in a sandbox with no host authority. Blood's `@derive` compile-time codegen is a reference. Not planned before generics (K-004) and an IR (K-014).",
+      "performance": "Compile-time cost only; generated code must be measured.",
+      "safety": "A compile-time evaluator must terminate (step budget) and must not gain I/O or host access.",
+      "cost": "High.",
+      "compatibility": "Additive; would need a syntax reserved for compile-time constructs.",
+      "evidence": [],
+      "date": "2026-12-30"
+    },
+    {
+      "id": "K-013",
+      "title": "Multiple dispatch as the core method-selection mechanism",
+      "status": "experimental",
+      "area": "dispatch",
+      "sources": [
+        "julia-docs",
+        "julia"
+      ],
+      "origin": "Julia selects methods from the runtime types of all arguments, enabling extensible numeric and algorithmic code.",
+      "purpose": "Extensibility: add methods for new types without editing existing ones.",
+      "benefits": [
+        "Very expressive for generic numeric code and libraries.",
+        "No inheritance hierarchy required."
+      ],
+      "limitations": [
+        "Requires runtime type information and a global method table or whole-program specialisation.",
+        "Ambiguity and method-invalidation rules are complex.",
+        "Static Wasm modules and whole-program AOT compilation make dynamic dispatch costly."
+      ],
+      "licenseConsideration": "No code reused.",
+      "romeoDesign": "Experimental only. Romeo uses static nominal types and direct function calls. If extensibility is needed, first design traits/interfaces (K-004) with static resolution or explicit function values; do not add a dynamic method table to Wasm output.",
+      "performance": "Dynamic dispatch costs per call; Julia mitigates with JIT specialisation, which Romeo does not have.",
+      "safety": "Static resolution catches method errors at compile time.",
+      "cost": "High; would reshape the type checker and codegen.",
+      "compatibility": "None now.",
+      "evidence": [],
+      "date": "2026-12-30"
+    },
+    {
+      "id": "K-014",
+      "title": "A typed intermediate representation and optimisation pipeline",
+      "status": "future",
+      "area": "compiler",
+      "sources": [
+        "llvm",
+        "mlir",
+        "rust",
+        "cpython",
+        "swift",
+        "julia",
+        "go"
+      ],
+      "origin": "LLVM's verified SSA IR and pass manager, MLIR's multi-level dialects and progressive lowering, rustc's HIR/MIR, Swift's SIL, Go's SSA backend, Julia's typed IR and CPython's bytecode with adaptive specialisation.",
+      "purpose": "Separate language semantics from optimisation and backends so Romeo can verify, optimise and target more platforms without rewriting the front end.",
+      "benefits": [
+        "Optimisation passes (constant folding, inlining, dead-branch elimination, bounds-check elimination where provable) become possible and testable.",
+        "The same IR can feed the Wasm emitter and a future native backend (LLVM or custom) (K-019).",
+        "IR-level verification and a textual IR dump improve debugging and tests.",
+        "Effects, nominal types and bounds checks can be explicit in the IR rather than implicit in AST walks."
+      ],
+      "limitations": [
+        "Romeo 0.3/0.4 emit Wasm directly from the checked AST; no IR exists yet, and no optimisation is claimed.",
+        "An IR duplicates propagation logic and can introduce bugs; a differential harness is needed during migration.",
+        "Borrowing LLVM/MLIR wholesale adds C++ build dependencies that conflict with the dependency-free JS compiler."
+      ],
+      "licenseConsideration": "LLVM/MLIR are Apache-2.0 WITH LLVM-exception; only design ideas would be borrowed. Linking LLVM would be an optional separate toolchain deliverable, with its license notices included.",
+      "romeoDesign": "Proposed staged path: (1) a typed core IR with nominal types, explicit effects, explicit bounds checks and structured control flow, a textual printer and a verifier; (2) change the Wasm emitter to consume the IR, with differential tests comparing AST-path and IR-path Wasm output/behaviour; (3) add simple verified passes and measure with docs/ROMEO_BENCHMARKS.md; (4) only then consider a native backend via LLVM, plus IR-based tooling. MLIR's verification and textual-form discipline is the model; adopting MLIR itself is not justified at Romeo's size.",
+      "performance": "Target: no regression in module size or compile time at step (2); each pass must show measured improvement on named benchmarks before being kept.",
+      "safety": "The IR verifier must check types, local/register indices, branch targets, effect annotations and that explicit bounds checks dominate memory accesses.",
+      "cost": "High: IR data model, printer, parser (for tests), verifier, emitter rewrite, differential tests.",
+      "compatibility": "Internal; external ABI and language semantics must stay unchanged across the migration.",
+      "evidence": [],
+      "date": "2026-12-30"
+    },
+    {
+      "id": "K-015",
+      "title": "Incremental parsing, IDE integration and shared tooling infrastructure",
+      "status": "future",
+      "area": "tooling",
+      "sources": [
+        "tree-sitter",
+        "clang",
+        "rust",
+        "blood"
+      ],
+      "origin": "Tree-sitter's incremental error-tolerant parsing and query language, Clang/clangd's AST-based tooling, rust-analyzer's incremental analysis, Blood's incremental check reusing earlier results.",
+      "purpose": "Make editing Romeo pleasant: fast feedback in editors, syntax highlighting, go-to-definition and diagnostics while typing.",
+      "benefits": [
+        "Error-tolerant parsing lets editors show structure in incomplete code.",
+        "Incremental checks avoid rechecking whole programs on each keystroke.",
+        "One parser/AST exposed as a library serves formatter, linter, LSP and translation tooling."
+      ],
+      "limitations": [
+        "A tree-sitter grammar is a separate artefact from the compiler's recursive-descent parser and can drift.",
+        "Incremental compilation requires robust dependency tracking (rustc's query system, Blood's cache).",
+        "LSP and debugger work is substantial and not yet started."
+      ],
+      "licenseConsideration": "Tree-sitter is MIT; a grammar would be a new Romeo artefact. Clang/rust-analyzer ideas only; no code copied.",
+      "romeoDesign": "Near-term path: keep the compiler parser dependency-free; add a `tools/`-side tree-sitter grammar and queries generated from the same spec later, tested against a corpus of examples so grammar and compiler agree. Expose parse/check results (line, col, message) through a small JSON protocol for an LSP wrapper. Incremental checking can start with a simple file/declaration dependency cache. Not scheduled for 0.4.",
+      "performance": "Target: sub-frame re-parse for edits and no tooling code in the runtime compiler; measure query latency in the playground/CLI.",
+      "safety": "Tooling must treat source as untrusted text; no host commands executed from grammar queries or source content.",
+      "cost": "Medium-high; LSP and debugger are separate projects.",
+      "compatibility": "Additive tooling.",
+      "evidence": [],
+      "date": "2026-12-30"
+    },
+    {
+      "id": "K-016",
+      "title": "Structured concurrency with explicit effects",
+      "status": "future",
+      "area": "concurrency",
+      "sources": [
+        "go-spec",
+        "swift-book",
+        "blood",
+        "rust-reference",
+        "julia-docs"
+      ],
+      "origin": "Go's goroutines/channels and select, Swift's async/await with task groups and actors, Blood's race/parallel/time-limit constructs, Rust's Send/Sync and Julia's tasks.",
+      "purpose": "Safe concurrency that fits Romeo's effect system and Wasm target.",
+      "benefits": [
+        "Structured scopes (parallel blocks, task groups, time limits) make lifetimes and error propagation clear.",
+        "An explicit effect such as `needs { Async }` documents and checks concurrent code, like `Stdio` and Blood's declared services.",
+        "Actors or channels avoid shared unsynchronised memory."
+      ],
+      "limitations": [
+        "Wasm threads need shared memory and host support; the current JS host and exported memory model are single-threaded.",
+        "Shared arrays/structs alias in Romeo, so data races are possible unless the design forbids shared mutable state or enforces ownership (K-005).",
+        "Async/await with structured cancellation is a large language and runtime feature."
+      ],
+      "licenseConsideration": "No code reused; Blood is MIT and pre-alpha, so its concurrency design is a research input only.",
+      "romeoDesign": "Deferred. First steps when started: specify which effects gate concurrency, decide between structured task scopes and actor-style isolation, and test a single-threaded cooperative prototype in JS host scheduling before touching Wasm threads. Do not add implicit background tasks or fire-and-forget promises that outlive their scope.",
+      "performance": "Scheduling and synchronisation overhead; must be measured against sequential baselines.",
+      "safety": "No data races: either no shared mutable state or a type-level check (Send/Sync-like or ownership). Cancellation and time limits must be deterministic at scope exit.",
+      "cost": "Very high: checker, runtime, host imports, tests, documentation.",
+      "compatibility": "Additive; existing single-threaded semantics unchanged.",
+      "evidence": [],
+      "date": "2026-12-30"
+    },
+    {
+      "id": "K-017",
+      "title": "Growable lists, maps and string builders",
+      "status": "future",
+      "area": "collections",
+      "sources": [
+        "python-docs",
+        "go-spec",
+        "rust-reference",
+        "julia-docs"
+      ],
+      "origin": "Python list/dict/str.join, Go slices and maps, Rust Vec/HashMap/String, Julia Vector/Dict/IOBuffer.",
+      "purpose": "Programs that do not know their size up front need dynamic collections; Romeo 0.4 arrays are fixed-size [T; N] and strings are immutable.",
+      "benefits": [
+        "Natural push/pop/append, map lookup and efficient string building.",
+        "Programs such as reading and filtering data become expressible."
+      ],
+      "limitations": [
+        "Requires heap growth, capacity management and (eventually) memory reclamation (K-005).",
+        "HashMap needs hashing; generic element types need K-004.",
+        "Iterating while mutating needs a defined policy (Romeo's for-in has no invalidation checks)."
+      ],
+      "licenseConsideration": "No code reused.",
+      "romeoDesign": "Proposed order: List<T> (if generics exist; otherwise a single i32/str-specialised prototype with a documented growth strategy) backed by a buffer with length and capacity; explicit methods or builtin functions; never implicit resizing of fixed arrays. A string builder that appends bytes and produces an immutable str at the end would address K-001's allocation-in-loop limitation. Not scheduled.",
+      "performance": "Amortised growth doubles capacity; must measure allocation counts and memory growth with the benchmark harness.",
+      "safety": "Bounds-checked access, checked capacity arithmetic to avoid overflow, and defined behaviour for mutation during iteration.",
+      "cost": "Medium-high, mainly dependent on K-004 and K-005.",
+      "compatibility": "Additive.",
+      "evidence": [],
+      "date": "2026-12-30"
+    },
+    {
+      "id": "K-018",
+      "title": "Package manager, registry and versioned dependencies",
+      "status": "future",
+      "area": "packaging",
+      "sources": [
+        "go",
+        "rust",
+        "swift",
+        "julia-docs",
+        "zig-docs"
+      ],
+      "origin": "Cargo/crates.io manifests with lockfiles, Go modules with checksum database and proxy, SwiftPM, Julia Pkg environments, Zig build.zig.zon.",
+      "purpose": "Let Romeo programs share libraries reproducibly without a heavyweight toolchain.",
+      "benefits": [
+        "Reusable libraries and reproducible builds.",
+        "Clear ownership of names and versions; lockfiles pin exact versions.",
+        "A registry and documentation site enable an ecosystem."
+      ],
+      "limitations": [
+        "Requires a stable module format, namespacing and a trust model (signing/checksums).",
+        "Networking and hosting are outside the dependency-free compiler.",
+        "Version resolution and supply-chain security are hard to get right."
+      ],
+      "licenseConsideration": "No code reused.",
+      "romeoDesign": "Deferred. Design notes: modules are source directories with a small manifest (name, version, dependencies, licence, effects summary); lockfile with content hashes; no install scripts; registry metadata and docs generated from the same manifest. Package-level effect declarations could let callers see that a dependency needs `Stdio` or future `Net` before importing it.",
+      "performance": "Not a runtime concern; resolution should be fast and cache-friendly.",
+      "safety": "Content-addressed downloads, no arbitrary build scripts at install time, and documented verification of hashes are prerequisites.",
+      "cost": "High: manifest format, resolver, CLI commands, registry and docs site.",
+      "compatibility": "New tooling; single-file programs stay dependency-free.",
+      "evidence": [],
+      "date": "2026-12-30"
+    },
+    {
+      "id": "K-019",
+      "title": "Wasm GC, component model and WASI as backend options",
+      "status": "future",
+      "area": "interop",
+      "sources": [
+        "wasm-spec",
+        "llvm",
+        "clang"
+      ],
+      "origin": "Post-MVP WebAssembly proposals: reference types, GC, exception handling, threads, component model and WASI. LLVM and Clang are the main producers of Wasm via their backends.",
+      "purpose": "Decide whether Romeo should target newer Wasm features and system interfaces beyond the current core linear-memory module.",
+      "benefits": [
+        "Wasm GC could reduce allocation overhead for structs/enums and let the host engine manage objects.",
+        "WASI would let Romeo programs access files and arguments under capability-based security.",
+        "The component model could provide typed cross-language interfaces."
+      ],
+      "limitations": [
+        "Browser and runtime support varies; Romeo's tiny modules currently run in every Wasm engine.",
+        "Wasm GC changes the value model (references vs i32 offsets) and would complicate the bump allocator story.",
+        "WASI capabilities need a security design and effect types (Fs, Net)."
+      ],
+      "licenseConsideration": "Wasm spec is W3C Software and Document License (document/, specification/) and Apache-2.0 (spectec/, interpreter/); LLVM/Clang Apache-2.0 WITH LLVM-exception. No code embedded.",
+      "romeoDesign": "Keep core Wasm with linear memory for 1.x. Treat Wasm GC and the component model as alternative backends behind the future IR (K-014); WASI support must come with effect-gated capabilities (for example `needs { Fs }`) and a documented threat model. No schedule.",
+      "performance": "GC could help allocation-heavy code; measured against the bump allocator once an IR exists.",
+      "safety": "WASI capabilities must be deny-by-default and visible in signatures; host imports must stay minimised.",
+      "cost": "High; backend and runtime changes.",
+      "compatibility": "A new target must be selected explicitly; existing Wasm output remains the default.",
+      "evidence": [],
+      "date": "2026-12-30"
+    },
+    {
+      "id": "K-020",
+      "title": "Translation frontends: parse other languages into a Romeo IR, not textual transpilation",
+      "status": "future",
+      "area": "translation",
+      "sources": [
+        "tree-sitter",
+        "clang",
+        "rust",
+        "wasm-spec"
+      ],
+      "origin": "The 2026-12-30 brief asks for frontends that parse existing languages and translate compatible programs into Romeo's IR while preserving semantics, reporting unsupported features and generating equivalence tests. Tree-sitter provides grammars and concrete syntax trees; Clang's AST shows how far semantic analysis must go; rustc's HIR/MIR show the value of a resolved, typed lowering target.",
+      "purpose": "Bring existing programs into Romeo without pretending that syntax-only conversion preserves behaviour.",
+      "benefits": [
+        "A clear, testable migration path from small Python or C-like programs.",
+        "Unsupported constructs are listed explicitly instead of being miscompiled.",
+        "Translation tests double as Romeo semantic tests."
+      ],
+      "limitations": [
+        "No Romeo IR exists yet (K-014), so a faithful translator has no target; emitting Romeo source text directly is the only 0.x option and is brittle.",
+        "Source semantics (dynamic typing, exceptions, truthiness, mutability, GC) differ from Romeo's; many programs are not translatable without redesign.",
+        "Tree-sitter gives syntax, not name resolution, types or evaluation order; those need a language-specific analyser.",
+        "Runtime dependencies (standard-library calls, I/O) must be reported, not silently stubbed."
+      ],
+      "licenseConsideration": "Tree-sitter is MIT; language grammars carry their own licenses and must be checked individually before use. No translator code exists yet.",
+      "romeoDesign": "Proposed architecture: source grammar (Tree-sitter or a hand-written subset parser) -> source AST -> semantic lowering with a capability table -> typed Romeo IR (K-014) -> existing Wasm emitter; a 'Romeo source printer' can serve as a bootstrap target before the IR exists. Each frontend ships a manifest of supported/unsupported constructs, a dependency report, and a differential test harness that runs source and translated program on the same inputs and compares stdout/exit status. Start with a tiny total subset (for example integer/string expression functions with print); reject the rest with source locations. Nothing is implemented in 0.4; no translation is claimed to work.",
+      "performance": "Translation is offline; generated Romeo code should be compared with hand-written Romeo for module size and run time.",
+      "safety": "Preserve evaluation order, integer overflow semantics (Romeo i32 wraps), bounds errors and output exactly; unsupported constructs must fail loudly. Translating programs that rely on undefined behaviour or host-specific libraries must be refused.",
+      "cost": "High; each source language needs a grammar, semantic rules and equivalence tests.",
+      "compatibility": "Additive tooling; the Romeo compiler core is unchanged.",
+      "evidence": [],
+      "date": "2026-12-30"
+    },
+    {
+      "id": "K-021",
+      "title": "Verification and testing infrastructure: property tests, fuzzing, differential tests, model checking",
+      "status": "future",
+      "area": "verification",
+      "sources": [
+        "blood",
+        "tree-sitter",
+        "llvm",
+        "wasm-spec",
+        "clang"
+      ],
+      "origin": "Blood's `pkg/verify` (property-based testing and model checking), Tree-sitter's grammar corpus tests, LLVM's lit/FileCheck, the Wasm spec test suite, and Clang's sanitizers/static analyzer.",
+      "purpose": "Go beyond example-based tests so compiler and runtime bugs are found systematically.",
+      "benefits": [
+        "Property tests over the compiler (for example: if compile succeeds, emitted Wasm always validates).",
+        "Differential tests between constant folding and runtime evaluation, and between AST and IR backends (K-014).",
+        "Fuzzing the lexer/parser/checker finds crashes and invalid diagnostics; a corpus of programs keeps regressions out."
+      ],
+      "limitations": [
+        "Property-based testing needs a generator for Romeo AST/source; fuzzing needs triage and a crash corpus.",
+        "Model checking is only practical over small state machines (for example a bounded fragment of the type system), not whole programs.",
+        "No such tooling exists in Romeo 0.4; the suite is unit tests, exact diagnostic assertions and golden outputs."
+      ],
+      "licenseConsideration": "No code reused; Blood is MIT and its verification modules are research references.",
+      "romeoDesign": "Near-term proposals: (1) a compile-fuzz harness generating random token sequences and checking that compile never throws anything except diagnostic errors and that successful modules pass WebAssembly.validate; (2) a differential harness for constant folding versus runtime evaluation (already a pattern in existing tests); (3) property tests for arrays/strings bounds and for-in iteration; (4) keep exact-message golden tests. Longer term, a small bounded model checker for effect propagation or match exhaustiveness. Not scheduled for 0.4.",
+      "performance": "Test-time cost only; fuzz budgets must be bounded so `npm test` stays fast.",
+      "safety": "A fuzzer finding must become a regression test before the fix is accepted.",
+      "cost": "Low for property/differential harnesses; medium for a fuzzer and grammar corpus.",
+      "compatibility": "Additive test infrastructure; the runtime compiler stays dependency-free (fuzz generators can use Node built-ins).",
+      "evidence": [],
+      "date": "2026-12-30"
+    },
+    {
+      "id": "K-022",
+      "title": "Complete developer tooling: formatter, linter, REPL, debugger, profiler, test runner, doc generator, LSP",
+      "status": "future",
+      "area": "tooling",
+      "sources": [
+        "go",
+        "rust",
+        "clang",
+        "cpython",
+        "zig-docs",
+        "julia-docs",
+        "swift",
+        "blood"
+      ],
+      "origin": "gofmt/go test/go doc/gopls, cargo/rustfmt/clippy/rust-analyzer, clang-format/clang-tidy/clangd, CPython REPL/pdb/dis, Zig build/test, Julia REPL/Pkg/Debugger/Profile, SwiftPM/sourcekit-lsp, Blood's `blood check`/`blood test`.",
+      "purpose": "A language is a developer experience: editing, formatting, testing, debugging and documenting should ship with the toolchain.",
+      "benefits": [
+        "One command covers check/build/run/test/fmt/doc (like Go and Zig).",
+        "Formatting removes style debates; a REPL shortens experimentation; a debugger and profiler make performance work empirical.",
+        "An LSP brings diagnostics and navigation to editors."
+      ],
+      "limitations": [
+        "Each tool is a substantial project; building them before the language stabilises wastes effort.",
+        "A formatter must preserve semantics and be stable (idempotent).",
+        "A debugger needs source maps from Wasm and support in the host; a profiler needs host hooks.",
+        "Romeo 0.4 has only `run`, `build`, `check`, `version` plus the playground."
+      ],
+      "licenseConsideration": "No code reused.",
+      "romeoDesign": "Order of work after 0.4: (1) `romeo test` (discover and run small annotated test functions in files) and `romeo fmt` (AST-based, idempotence-tested on a corpus); (2) REPL over the existing compile/run pipeline; (3) LSP with a JSON protocol reusing the checker's diagnostics; (4) doc generator that emits Markdown reference from comments; (5) debugger/profiler once an IR and source maps exist. Every CLI addition gets `--help` text, exit-code tests and exact-output fixtures.",
+      "performance": "Tooling must stay fast enough for editor feedback; keep the compiler free of tooling-only dependencies.",
+      "safety": "Tools must not execute untrusted source without explicit `run`; a REPL/LSP has no ambient filesystem/network authority beyond what it documents.",
+      "cost": "Medium to high; spread across releases.",
+      "compatibility": "Additive CLI commands; existing commands keep their behaviour.",
+      "evidence": [],
+      "date": "2026-12-30"
+    },
+    {
+      "id": "K-023",
+      "title": "Traits, impl blocks, generic bounds and static method dispatch",
+      "status": "implemented",
+      "implementedIn": "0.5.0",
+      "area": "dispatch",
+      "sources": [
+        "rust-reference",
+        "swift-book",
+        "go-spec",
+        "blood"
+      ],
+      "origin": "Rust traits with bounds and impl blocks, Swift protocols, Go interfaces, and Blood's trait-style abstractions. Rust and Swift give compile-time checked constraints with monomorphised generics; Go gives low-ceremony implicit satisfaction but pays for dynamic interface values; Blood shows how a systems language can expose trait-like abstractions without a heavy runtime.",
+      "purpose": "Let generic functions state what operations a type parameter must support, and let named types (including primitives and concrete generic instances) share one checked interface, without adding dynamic dispatch tables to Wasm output.",
+      "benefits": [
+        "`fn f<T: Show>(x: T)` can call `x.show()`; the call is checked at every instantiation and becomes a direct call, so there is no runtime lookup, vtable or type tag.",
+        "Each impl method is checked against one trait signature (parameter types, return type, arity), and missing or extra methods are compile errors.",
+        "Bounds are enforced at the call site: passing a type without the impl gives a clear error naming the trait and type parameter.",
+        "Ambiguous method names (two traits on one type with the same method) are rejected instead of resolved by an arbitrary rule.",
+        "Effects still flow: an impl method with `needs { Stdio }` forces the caller and any generic wrapper to declare the effect."
+      ],
+      "limitations": [
+        "No trait objects (`dyn`), no dynamic dispatch, no trait inheritance/supertraits, no default method bodies, no associated types, no associated functions without self.",
+        "Traits and impls are not generic: no `trait From<T>`, no `impl<T> Show for Box<T>`; impls target concrete types such as `i32` or `Box<i32>`.",
+        "Type arguments at generic call sites are still inferred only (no `f::<i32>` syntax).",
+        "Method calls are static; there is no runtime reflection, downcasting or open-world extension."
+      ],
+      "licenseConsideration": "Behaviour specified by Romeo and implemented from scratch in src/parser.js, src/checker.js and src/index.js; no source code or documentation text from Rust, Swift, Go or Blood is copied. Rust (MIT/Apache-2.0), Swift (Apache-2.0), Go (BSD-3-Clause) and Blood (MIT) all permit study.",
+      "romeoDesign": "Syntax: `trait Name { fn m(self, ...) -> T }`, `impl Name for Type { fn m(self, ...) -> T { ... } }`, and bounds `fn f<T: A + B>(x: T)`. Trait methods are signatures only and must start with `self`; impl methods must match the trait exactly. The checker registers each impl method as an internal function `$Trait$Type$method` whose first parameter is `self` (typed as the target type), then rewrites `recv.m(args)` to a direct call of that function with the receiver first. If no impl has the method the error suggests the closest method for that type; if two traits claim it the call is ambiguous. Bounds are checked when a generic call's type arguments are inferred.",
+      "performance": "Zero runtime overhead: method calls compile to ordinary direct Wasm calls and bounds create no runtime checks or tables. Impl methods add code only when written; no metadata is emitted. Monomorphisation still caps instances at 256.",
+      "safety": "Dispatch cannot fail at runtime: every call is resolved to one checked impl or rejected at compile time. There are no pointers, vtables or type casts to corrupt, and effects of impl methods are checked transitively. Trait and impl consistency prevents partial implementations.",
+      "cost": "About 120 lines in the parser and 180 lines in the checker; one new test file (16 tests) and one example. No new dependencies, host imports or Wasm features.",
+      "compatibility": "Additive: existing programs are unchanged. New keywords `trait` and `impl` are reserved; the top-level parse error message now lists `trait` and `impl` (matching test updated).",
+      "evidence": [
+        "docs/ROMEO_SPEC.md",
+        "src/lexer.js",
+        "src/parser.js",
+        "src/checker.js",
+        "src/index.js",
+        "test/traits.test.js",
+        "examples/traits.romeo"
+      ],
+      "date": "2026-12-30"
+    },
+    {
+      "id": "K-024",
+      "title": "Target multi-stage compiler architecture: contracts, ownership, typed IR, effects, query engine",
+      "status": "future",
+      "area": "compiler",
+      "sources": [
+        "blood",
+        "rust-reference",
+        "go-spec",
+        "llvm",
+        "mlir",
+        "wasm-spec"
+      ],
+      "origin": "Blood's reported multi-directory compiler layout (syntax, ingest, resolve, check, cfg, own, prove, bir/ir, codegen, query, diag, lint, lsp) plus Rust/LLVM/MLIR/Go ideas for typed IRs, verifiers, ownership and incremental queries. Blood's internal compiler directories could not be fetched in this session, so its layout is treated as reported, not verified; the earlier KB record of Blood's README/metadata is the only verified evidence.",
+      "purpose": "Define a clean staged architecture for Romeo so ownership checking, typed effects, contracts, IR optimization, incremental compilation, tooling and AI interfaces can be added in dependency order without rewriting the working compiler in one step.",
+      "benefits": [
+        "One owner module and one input/output contract per stage prevents duplicated analyses and makes each analysis independently testable.",
+        "Typed HIR/MIR/LIR with per-level verifiers gives optimization and native backends a stable contract instead of mutating the AST.",
+        "Ownership, effects and contracts get explicit stages, so safety claims map to enforcement mechanisms.",
+        "An incremental query engine keyed by definition digests makes AI-assisted edits fast."
+      ],
+      "limitations": [
+        "Nothing in the target design is implemented yet; 0.5.0 has no IR, CFG, ownership checker, optimizer, incremental cache, capability boundary or native target.",
+        "Blood's compiler source was not directly inspectable this session (network fetch failed); the comparison relies on the directive's directory list and the earlier README/metadata record.",
+        "Ownership without lifetime parameters, refinement contracts and SMT checking are open design risks that need prototypes and measurements before adoption."
+      ],
+      "licenseConsideration": "Design document only; no code copied. Researched projects are MIT/Apache-2.0/BSD-3-Clause or similar and permit study; Blood is MIT.",
+      "romeoDesign": "Stages A-U with contracts and invariants are written in docs/ROMEO_TARGET_ARCHITECTURE.md and the baseline audit in docs/ROMEO_AUDIT_0.5.md. Order: split the checker into owned stages without behavior change, then typed IR with verifiers, ownership/memory, CFG/verification, effects/capabilities, incremental query engine, optimizer, stdlib, concurrency, native backend, security tooling, AI interface, self-hosting, packaging. Each step requires tests, docs and honest limits.",
+      "performance": "Not measured; the design targets fast incremental checks and zero-cost static dispatch. No speed claim is made against Blood or any other compiler until a reproducible benchmark exists.",
+      "safety": "Security is planned as independent layers: compiler safety, validated runtime, capability permissions checked at the host boundary, build/cache integrity, application defaults and verification. No secret keyword or obfuscation is a security mechanism.",
+      "cost": "Large multi-release effort; first concrete step is a behavior-preserving module split plus new tests.",
+      "compatibility": "Additive planning document; compiler version stays 0.5.0 and existing behavior is unchanged.",
+      "evidence": [],
+      "date": "2026-12-30"
+    },
+    {
+      "id": "K-025",
+      "title": "Semantic compiler refactor: extracted stage modules, explicit context and structured diagnostic codes",
+      "status": "implemented",
+      "implementedIn": "0.5.0",
+      "area": "compiler",
+      "sources": [
+        "blood",
+        "llvm",
+        "mlir",
+        "rust-reference"
+      ],
+      "origin": "Step 1 of the target architecture in docs/ROMEO_TARGET_ARCHITECTURE.md (K-024) and the modular compiler stage idea researched from LLVM/MLIR/Blood. The 0.5.0 checker was one 1,935-line function mixing constants, layout, types, traits, generics and diagnostics.",
+      "purpose": "Separate cohesive semantic responsibilities into single-owner modules with explicit inputs and outputs, pass an explicit compiler context instead of hidden maps, and give every diagnostic a stable code and structured fields, without changing any language behavior.",
+      "benefits": [
+        "Type representation, constant evaluation, type layout, trait lookup, diagnostics, context and pipeline orchestration now live in separate modules with documented contracts.",
+        "The checker owns one compilation context object containing type, symbol, trait and effect environments plus target settings; no module-level mutable state.",
+        "Every compile diagnostic carries code, severity, message, location, context and optional suggestion. Existing human output and existing JSON fields are unchanged.",
+        "The pipeline exposes stages with a report and rejects unresolved declarations before code generation.",
+        "Regression fixtures lock golden outputs, error messages, positions, codes and Wasm validity."
+      ],
+      "limitations": [
+        "Name resolution, expression/statement/pattern checking and generic instantiation still live inside src/checker.js; they were not split into separate modules yet.",
+        "Diagnostic codes are assigned by message classification; explicit codes at each call site and related-location lists are future work.",
+        "The Wasm backend still reads the annotated AST directly; there is no typed IR or CFG yet.",
+        "Some imports in the checker are re-exported for compatibility and may include unused bindings; cleanup is pending."
+      ],
+      "licenseConsideration": "Implementation from scratch in Romeo's own source; no code copied from Blood, LLVM, MLIR or Rust.",
+      "romeoDesign": "New modules: src/types.js (type predicates, equality, slots, suggestions), src/diag.js (codes and classification), src/const_eval.js, src/layout.js, src/traits.js (lookup/mangling), src/context.js (explicit environments), src/abi.js (host import indices), src/constants.js, src/pipeline.js (stages, compile, compileWithReport). src/errors.js attaches code/severity/context/suggestion in the constructor. src/checker.js consumes these modules and accepts an optional context. src/index.js re-exports compile and the new APIs; version stays 0.5.0. See docs/ROMEO_COMPILER_STAGES.md.",
+      "performance": "No runtime change: generated Wasm is byte-identical behavior and all existing tests pass. Compile time is unchanged within noise; not benchmarked separately.",
+      "safety": "All safety checks remain in one place each. The new emit guard rejects unresolved parameter types before codegen; WebAssembly.validate runs on every compile result in tests and in emitStage when available.",
+      "cost": "One focused refactor; about 450 lines moved into modules, plus 34 new tests and fixtures. No new dependencies.",
+      "compatibility": "Language syntax, types, generics, traits, effects and Wasm output unchanged. Human diagnostics unchanged. JSON diagnostics keep line/col/message and add code, severity, context, suggestion.",
+      "evidence": [
+        "docs/ROMEO_COMPILER_STAGES.md",
+        "src/types.js",
+        "src/diag.js",
+        "src/const_eval.js",
+        "src/layout.js",
+        "src/traits.js",
+        "src/context.js",
+        "src/pipeline.js",
+        "src/checker.js",
+        "test/compiler_stages.test.js",
+        "test/regression.test.js",
+        "test/fixtures/regression.json"
+      ],
+      "date": "2026-12-30"
+    }
+  ]
+}

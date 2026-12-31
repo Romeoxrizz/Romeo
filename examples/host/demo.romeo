@@ -1,0 +1,5 @@
+fn main() needs { Host, Stdio } {
+  let distance = host_call("distance", "{\"x\":3,\"y\":4}")
+  print(distance)
+  print(host_call("format_money", "{\"amount\":12.5,\"currency\":\"USD\"}"))
+}

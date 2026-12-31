@@ -1,0 +1,108 @@
+{
+  "model": "Systran/faster-whisper-large-v3",
+  "device": "cpu",
+  "compute_type": "int8_float32",
+  "threads": 4,
+  "ctranslate2": "4.9.5",
+  "platform": "Linux-7.3.8-arch1-1-x86_64-with-glibc2.44",
+  "load_seconds": 5.510954748999211,
+  "samples": 12,
+  "audio_seconds": 130.47,
+  "inference_seconds": 201.42942505999235,
+  "real_time_factor": 1.543875412431918,
+  "word_error_rate": 0.052805280528052806,
+  "normalization": "lowercase alphanumeric words with internal apostrophes",
+  "details": [
+    {
+      "id": "1272-128104-0000",
+      "audio_seconds": 5.855,
+      "inference_seconds": 15.809548361001362,
+      "reference_words": 17,
+      "word_errors": 1
+    },
+    {
+      "id": "1272-128104-0001",
+      "audio_seconds": 4.815,
+      "inference_seconds": 15.168001361002098,
+      "reference_words": 10,
+      "word_errors": 1
+    },
+    {
+      "id": "1272-128104-0002",
+      "audio_seconds": 12.485,
+      "inference_seconds": 17.169611031997192,
+      "reference_words": 32,
+      "word_errors": 0
+    },
+    {
+      "id": "1272-128104-0003",
+      "audio_seconds": 9.9,
+      "inference_seconds": 16.05233672900067,
+      "reference_words": 24,
+      "word_errors": 0
+    },
+    {
+      "id": "1272-128104-0004",
+      "audio_seconds": 29.4,
+      "inference_seconds": 22.22464281899738,
+      "reference_words": 68,
+      "word_errors": 7
+    },
+    {
+      "id": "1272-128104-0005",
+      "audio_seconds": 9.01,
+      "inference_seconds": 14.27006821899704,
+      "reference_words": 18,
+      "word_errors": 0
+    },
+    {
+      "id": "1272-128104-0006",
+      "audio_seconds": 5.64,
+      "inference_seconds": 12.872470924994559,
+      "reference_words": 12,
+      "word_errors": 1
+    },
+    {
+      "id": "1272-128104-0007",
+      "audio_seconds": 9.24,
+      "inference_seconds": 15.089636502998474,
+      "reference_words": 19,
+      "word_errors": 0
+    },
+    {
+      "id": "1272-128104-0008",
+      "audio_seconds": 5.12,
+      "inference_seconds": 14.589709760002734,
+      "reference_words": 11,
+      "word_errors": 0
+    },
+    {
+      "id": "1272-128104-0009",
+      "audio_seconds": 18.29,
+      "inference_seconds": 29.194350507998024,
+      "reference_words": 43,
+      "word_errors": 3
+    },
+    {
+      "id": "1272-128104-0010",
+      "audio_seconds": 5.6,
+      "inference_seconds": 13.33795996200206,
+      "reference_words": 15,
+      "word_errors": 1
+    },
+    {
+      "id": "1272-128104-0011",
+      "audio_seconds": 15.115,
+      "inference_seconds": 15.65108888100076,
+      "reference_words": 34,
+      "word_errors": 2
+    }
+  ],
+  "model_revision": "edaa852ec7e145841d8ffdb056a99866b5f0a478",
+  "quantization": "Local CT2 int8_float32 conversion using tools/quantize_whisper_ct2.py",
+  "dataset": "hf-internal-testing/librispeech_asr_dummy",
+  "dataset_revision": "5be91486e11a2d616f4ec5db8d3fd248585ac07a",
+  "split": "clean validation, first 12 rows",
+  "faster_whisper": "1.2.1",
+  "pyav": "16.1.0"
+}

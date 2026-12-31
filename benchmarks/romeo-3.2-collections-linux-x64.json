@@ -1,0 +1,45 @@
+{
+  "scope": "collection indexing workload",
+  "platform": "linux",
+  "arch": "x64",
+  "cpu": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+  "node": "v22.23.5",
+  "compiler": "cc (GCC) 16.2.1 20260810",
+  "samples": 3,
+  "wasmBytes": 2679,
+  "results": [
+    {
+      "count": 1000,
+      "checksum": 999000,
+      "nativeMs": [
+        0.704832,
+        0.639343,
+        0.689868
+      ],
+      "wasmMs": [
+        3.867342000000008,
+        3.793592999999987,
+        2.361562000000049
+      ],
+      "nativeMedianMs": 0.689868,
+      "wasmMedianMs": 3.793592999999987
+    },
+    {
+      "count": 10000,
+      "checksum": 99990000,
+      "nativeMs": [
+        6.910141,
+        7.149426,
+        7.261653
+      ],
+      "wasmMs": [
+        32.98075,
+        31.637320999999986,
+        30.48125200000004
+      ],
+      "nativeMedianMs": 7.149426,
+      "wasmMedianMs": 31.637320999999986
+    }
+  ],
+  "note": "Includes data construction and lookup. Excludes compilation and instantiation. Fresh native process and Wasm instance per sample. No warmup. Not a production application benchmark."
+}

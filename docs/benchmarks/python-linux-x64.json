@@ -1,0 +1,26 @@
+{
+  "python": "3.14.10",
+  "implementation": "CPython",
+  "samples": 9,
+  "warmups": 4,
+  "results": [
+    {
+      "name": "sum",
+      "n": 1000000,
+      "result": 47999055,
+      "pythonMs": 52.580472
+    },
+    {
+      "name": "fib",
+      "n": 1000000,
+      "result": 3,
+      "pythonMs": 66.464244
+    },
+    {
+      "name": "gcd",
+      "n": 100000,
+      "result": 198880,
+      "pythonMs": 19.436915
+    }
+  ]
+}

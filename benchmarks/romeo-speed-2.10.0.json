@@ -1,0 +1,118 @@
+{
+  "version": "2.10.0",
+  "timestampUtc": "2026-12-30T20:18:58.567Z",
+  "machine": {
+    "platform": "linux",
+    "arch": "x64",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+    "node": "v22.23.5"
+  },
+  "methodology": "Wall-clock latency on this machine. In-process tests reuse Node; CLI measurements include process startup. Results vary by machine and workload.",
+  "blood": "not installed",
+  "results": [
+    {
+      "name": "in-process simple type check",
+      "samples": 12,
+      "medianMs": 0.193,
+      "p95Ms": 3.001,
+      "minMs": 0.104,
+      "maxMs": 3.001
+    },
+    {
+      "name": "in-process simple compile to Wasm",
+      "samples": 12,
+      "medianMs": 0.917,
+      "p95Ms": 2.674,
+      "minMs": 0.436,
+      "maxMs": 2.674
+    },
+    {
+      "name": "in-process 500-function type check",
+      "samples": 12,
+      "medianMs": 6.17,
+      "p95Ms": 16.515,
+      "minMs": 2.584,
+      "maxMs": 16.515
+    },
+    {
+      "name": "in-process 500-function compile to Wasm",
+      "samples": 8,
+      "medianMs": 18.484,
+      "p95Ms": 22.163,
+      "minMs": 16.161,
+      "maxMs": 22.163
+    },
+    {
+      "name": "in-process AI package compile to Wasm",
+      "samples": 12,
+      "medianMs": 6.187,
+      "p95Ms": 8.636,
+      "minMs": 2.593,
+      "maxMs": 8.636
+    },
+    {
+      "name": "agent verify AI property 100 cases, in-process",
+      "samples": 12,
+      "medianMs": 6.013,
+      "p95Ms": 144.084,
+      "minMs": 4.054,
+      "maxMs": 144.084
+    },
+    {
+      "name": "agent context AI, in-process",
+      "samples": 12,
+      "medianMs": 0.025,
+      "p95Ms": 0.138,
+      "minMs": 0.021,
+      "maxMs": 0.138
+    },
+    {
+      "name": "cached 500-function check, in-process",
+      "samples": 12,
+      "medianMs": 0.442,
+      "p95Ms": 0.874,
+      "minMs": 0.256,
+      "maxMs": 0.874
+    },
+    {
+      "name": "changed 500-function check, in-process",
+      "samples": 8,
+      "medianMs": 5.896,
+      "p95Ms": 9.6,
+      "minMs": 4.602,
+      "maxMs": 9.6
+    },
+    {
+      "name": "Wasm instantiation only",
+      "samples": 12,
+      "medianMs": 0.141,
+      "p95Ms": 0.338,
+      "minMs": 0.098,
+      "maxMs": 0.338
+    },
+    {
+      "name": "Wasm main call only",
+      "samples": 1000,
+      "medianMs": 0,
+      "p95Ms": 0,
+      "minMs": 0,
+      "maxMs": 0.452
+    },
+    {
+      "name": "CLI process startup + version",
+      "samples": 8,
+      "medianMs": 71.071,
+      "p95Ms": 87.615,
+      "minMs": 52.306,
+      "maxMs": 87.615
+    },
+    {
+      "name": "CLI process + AI verify 100 cases",
+      "samples": 8,
+      "medianMs": 105.835,
+      "p95Ms": 142.757,
+      "minMs": 74.952,
+      "maxMs": 142.757
+    }
+  ]
+}

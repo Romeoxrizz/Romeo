@@ -1,0 +1,6 @@
+{
+  "name": "search",
+  "version": "1.0.0",
+  "entry": "src.romeo",
+  "description": "Linear and binary array search"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "optimizer",
+  "version": "1.0.0",
+  "description": "Simple gradient descent updates",
+  "entry": "src.romeo"
+}

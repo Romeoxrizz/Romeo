@@ -1,0 +1,29 @@
+use "growvec"
+use "hashmap"
+
+// Build a sequence and string-key index, then consume the sequence and
+// look up each corresponding record. Returns a checksum.
+fn workload(count: i32) -> i32 {
+  let values = grow_new(0)
+  let index = hash_new(0)
+  for i in 0..count {
+    grow_push(values, i)
+    let fresh = hash_put(index, to_str(i), i)
+  }
+  let checksum = 0
+  for i in 0..count {
+    match grow_pop(values) {
+      GrowItem::Missing => { },
+      GrowItem::Present(value) => {
+        checksum += value
+        match hash_get(index, to_str(value)) {
+          HashValue::Missing => { },
+          HashValue::Found(found) => { checksum += found },
+        }
+      },
+    }
+  }
+  checksum
+}
+
+fn main() needs { Stdio } { print(workload(10000)) }

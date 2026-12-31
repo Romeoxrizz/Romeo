@@ -1,0 +1,35 @@
+// Operate on the first count elements of a fixed array.
+// Invalid counts are rejected without changing the array.
+fn alg_insertion_sort<T>(xs: [T; 64], count: i32) -> bool {
+  if count < 0 || count > 64 { return false }
+  let i = 1
+  while i < count {
+    let value = xs[i]
+    let j = i - 1
+    while j >= 0 && xs[j] > value {
+      xs[j + 1] = xs[j]
+      j -= 1
+    }
+    xs[j + 1] = value
+    i += 1
+  }
+  true
+}
+
+// Returns the first matching index, or -1. Input must be sorted.
+fn alg_lower_bound<T>(xs: [T; 64], count: i32, value: T) -> i32 {
+  if count < 0 || count > 64 { return -1 }
+  let lo = 0
+  let hi = count
+  while lo < hi {
+    let mid = lo + (hi - lo) / 2
+    if xs[mid] < value { lo = mid + 1 } else { hi = mid }
+  }
+  lo
+}
+
+fn alg_binary_search<T>(xs: [T; 64], count: i32, value: T) -> i32 {
+  let index = alg_lower_bound(xs, count, value)
+  if index < 0 || index >= count { return -1 }
+  if xs[index] == value { index } else { -1 }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "csvmath",
+  "version": "1.0.0",
+  "description": "Tabular numeric aggregation",
+  "entry": "src.romeo"
+}

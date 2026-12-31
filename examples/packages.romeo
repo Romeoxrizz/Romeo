@@ -1,0 +1,10 @@
+#!romeo indent
+use "math"
+use "text"
+use "geometry"
+use "format"
+
+def main() needs { Stdio }:
+    print(text_greet('Romeo'))
+    print(format_number('GCD', math_gcd(48, 18)))
+    print(geometry_circle_area(2.0))

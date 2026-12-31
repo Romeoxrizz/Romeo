@@ -1,0 +1,4 @@
+fn scoring_points(base: i32, multiplier: i32, bonus: i32) -> i32 { base*multiplier+bonus }
+fn scoring_percentage(earned: f64, possible: f64) -> f64 {
+  if possible == 0.0 { 0.0 } else { 100.0*earned/possible }
+}

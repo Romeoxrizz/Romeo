@@ -1,0 +1,38 @@
+{
+  "romeo": "1.1.0",
+  "node": "v22.23.5",
+  "platform": "linux",
+  "arch": "x64",
+  "wasmBytes": 800,
+  "gzipBytes": 486,
+  "compileMs": 16.27315,
+  "instantiateMs": 1.0893180000000058,
+  "samples": 9,
+  "warmups": 4,
+  "results": [
+    {
+      "name": "sum",
+      "n": 1000000,
+      "result": 47999055,
+      "romeoMs": 1.8449190000000044,
+      "jsMs": 2.89337900000001,
+      "jsOverRomeo": 1.568295952288422
+    },
+    {
+      "name": "fib",
+      "n": 1000000,
+      "result": 3,
+      "romeoMs": 5.056879999999978,
+      "jsMs": 6.0700049999999806,
+      "jsOverRomeo": 1.200345865434815
+    },
+    {
+      "name": "gcd",
+      "n": 100000,
+      "result": 198880,
+      "romeoMs": 1.326078999999993,
+      "jsMs": 1.5678749999999582,
+      "jsOverRomeo": 1.182339061247457
+    }
+  ]
+}

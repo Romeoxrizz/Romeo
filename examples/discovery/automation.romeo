@@ -1,0 +1,3 @@
+fn main() needs { Host, Stdio } {
+  print(host_call("line_count", "null"))
+}

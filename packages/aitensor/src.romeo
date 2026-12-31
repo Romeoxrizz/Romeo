@@ -1,0 +1,94 @@
+// Dynamic shapes with a fixed capacity of 256 f64 elements and rank at most 4.
+// An invalid tensor has rank zero and size zero.
+struct AiTensor {
+  rank: i32,
+  shape: [i32; 4],
+  size: i32,
+  data: [f64; 256],
+}
+
+fn ai_tensor_empty() -> AiTensor {
+  AiTensor { rank: 0, shape: [0; 4], size: 0, data: [0.0; 256] }
+}
+
+fn ai_tensor_new(rank: i32, shape: [i32; 4]) -> AiTensor {
+  let t = ai_tensor_empty()
+  if rank < 1 || rank > 4 { return t }
+  let size = 1
+  for i in 0..rank {
+    if shape[i] < 1 || shape[i] > 256 / size { return t }
+    size *= shape[i]
+  }
+  t.rank = rank
+  t.shape = shape
+  t.size = size
+  t
+}
+
+fn ai_tensor_same_shape(a: AiTensor, b: AiTensor) -> bool {
+  if a.rank == 0 || a.rank != b.rank { return false }
+  for i in 0..a.rank {
+    if a.shape[i] != b.shape[i] { return false }
+  }
+  true
+}
+
+fn ai_tensor_add(a: AiTensor, b: AiTensor) -> AiTensor {
+  if !ai_tensor_same_shape(a, b) { return ai_tensor_empty() }
+  let out = ai_tensor_new(a.rank, a.shape)
+  for i in 0..a.size { out.data[i] = a.data[i] + b.data[i] }
+  out
+}
+
+fn ai_tensor_scale(a: AiTensor, factor: f64) -> AiTensor {
+  if a.rank == 0 { return ai_tensor_empty() }
+  let out = ai_tensor_new(a.rank, a.shape)
+  for i in 0..a.size { out.data[i] = a.data[i] * factor }
+  out
+}
+
+fn ai_tensor_matmul(a: AiTensor, b: AiTensor) -> AiTensor {
+  if a.rank != 2 || b.rank != 2 || a.shape[1] != b.shape[0] { return ai_tensor_empty() }
+  let shape = [a.shape[0], b.shape[1], 0, 0]
+  let out = ai_tensor_new(2, shape)
+  if out.rank == 0 { return out }
+  for r in 0..a.shape[0] {
+    for c in 0..b.shape[1] {
+      let sum = 0.0
+      for k in 0..a.shape[1] {
+        sum += a.data[r * a.shape[1] + k] * b.data[k * b.shape[1] + c]
+      }
+      out.data[r * b.shape[1] + c] = sum
+    }
+  }
+  out
+}
+
+fn ai_tensor_reshape(a: AiTensor, rank: i32, shape: [i32; 4]) -> AiTensor {
+  let out = ai_tensor_new(rank, shape)
+  if a.rank == 0 || out.size != a.size { return ai_tensor_empty() }
+  for i in 0..a.size { out.data[i] = a.data[i] }
+  out
+}
+
+fn ai_tensor_mul(a: AiTensor, b: AiTensor) -> AiTensor {
+  if !ai_tensor_same_shape(a, b) { return ai_tensor_empty() }
+  let out = ai_tensor_new(a.rank, a.shape)
+  for i in 0..a.size { out.data[i] = a.data[i] * b.data[i] }
+  out
+}
+
+fn ai_tensor_relu(a: AiTensor) -> AiTensor {
+  if a.rank == 0 { return ai_tensor_empty() }
+  let out = ai_tensor_new(a.rank, a.shape)
+  for i in 0..a.size {
+    if a.data[i] > 0.0 { out.data[i] = a.data[i] }
+  }
+  out
+}
+
+fn ai_tensor_sum(a: AiTensor) -> f64 {
+  let total = 0.0
+  for i in 0..a.size { total += a.data[i] }
+  total
+}

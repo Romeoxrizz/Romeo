@@ -1,0 +1,15 @@
+fn matrix3_trace(m: [f64; 9]) -> f64 { m[0]+m[4]+m[8] }
+fn matrix3_det(m: [f64; 9]) -> f64 {
+  m[0]*(m[4]*m[8]-m[5]*m[7]) - m[1]*(m[3]*m[8]-m[5]*m[6]) + m[2]*(m[3]*m[7]-m[4]*m[6])
+}
+fn matrix3_mul(a: [f64; 9], b: [f64; 9]) -> [f64; 9] {
+  let out = [0.0; 9]
+  for r in 0..3 {
+    for c in 0..3 {
+      let v = 0.0
+      for k in 0..3 { v += a[r*3+k] * b[k*3+c] }
+      out[r*3+c] = v
+    }
+  }
+  out
+}

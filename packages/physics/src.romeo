@@ -1,0 +1,4 @@
+fn physics_velocity(distance: f64, seconds: f64) -> f64 { distance/seconds }
+fn physics_force(mass: f64, acceleration: f64) -> f64 { mass*acceleration }
+fn physics_kinetic(mass: f64, velocity: f64) -> f64 { 0.5*mass*velocity*velocity }
+fn physics_momentum(mass: f64, velocity: f64) -> f64 { mass*velocity }

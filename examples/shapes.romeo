@@ -1,0 +1,40 @@
+// Structs, enums with payloads, and match. Run with:
+//   romeo run examples/shapes.romeo
+const PI = 3.14159
+
+struct Point { x: f64, y: f64 }
+struct Rect { origin: Point, width: f64, height: f64 }
+enum Shape { Dot, Circle(f64), Box(Rect) }
+
+fn area(shape: Shape) -> f64 {
+  match shape {
+    Shape::Dot => 0.0,
+    Shape::Circle(radius) => PI * radius * radius,
+    Shape::Box(rect) => rect.width * rect.height,
+  }
+}
+
+fn describe(shape: Shape) -> str {
+  match shape {
+    Shape::Dot => "dot",
+    Shape::Circle(radius) => "circle r=" + to_str(radius),
+    Shape::Box(rect) => "box " + to_str(rect.width) + "x" + to_str(rect.height),
+  }
+}
+
+fn main() needs { Stdio } {
+  let circle = Shape::Circle(2.0)
+  print("circle area = " + to_str(area(circle)))
+
+  let rect = Rect { origin: Point { x: 1.0, y: 2.0 }, width: 5.0, height: 3.0 }
+  let box = Shape::Box(rect)
+  print("box area = " + to_str(area(box)))
+  print("box is " + describe(box))
+  print("rect origin x = " + to_str(rect.origin.x))
+
+  // Struct and enum values are references. Shape::Box holds the same Rect as `rect`,
+  // so changing rect.height changes the area of `box` too.
+  rect.height = 4.0
+  print("after changing rect.height to 4.0, box area = " + to_str(area(box)))
+  print("dot is " + describe(Shape::Dot))
+}

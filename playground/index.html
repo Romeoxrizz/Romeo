@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Romeo playground</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%237c5cff'/%3E%3Ctext%20x='32'%20y='44'%20font-size='36'%20text-anchor='middle'%20fill='white'%20font-family='monospace'%20font-weight='bold'%3ER%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="logo" aria-hidden="true">&lt;/&gt;</span>
+      <h1>Romeo</h1>
+      <span class="version" id="version"></span>
+    </div>
+    <div class="controls">
+      <label class="sr-only" for="sample">Sample program</label>
+      <select id="sample" title="Load a sample program"></select>
+      <button id="run" type="button" title="Run (Ctrl+Enter)">Run ▸</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="pane editor-pane" aria-label="Editor">
+      <label class="sr-only" for="code">Romeo source code</label>
+      <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"
+        placeholder="Write Romeo here, then press Ctrl+Enter or click Run."></textarea>
+    </section>
+
+    <section class="pane output-pane" aria-label="Result">
+      <div class="status" id="status" role="status">Loading…</div>
+      <div class="errors" id="errors" hidden></div>
+      <pre class="output" id="output" aria-live="polite" aria-label="Program output"></pre>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

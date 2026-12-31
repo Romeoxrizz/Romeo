@@ -1,0 +1,6 @@
+{
+  "name": "physics",
+  "version": "1.0.0",
+  "description": "Elementary mechanics formulas",
+  "entry": "src.romeo"
+}

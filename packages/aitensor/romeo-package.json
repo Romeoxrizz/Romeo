@@ -1,0 +1,6 @@
+{
+  "name": "aitensor",
+  "version": "1.0.0",
+  "description": "Bounded dynamic-shape CPU tensors",
+  "entry": "src.romeo"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "regression",
+  "version": "1.0.0",
+  "description": "Simple linear regression helpers",
+  "entry": "src.romeo"
+}

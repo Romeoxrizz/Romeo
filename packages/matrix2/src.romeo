@@ -1,0 +1,7 @@
+struct Mat2 { a: f64, b: f64, c: f64, d: f64 }
+fn mat2_det(m: Mat2) -> f64 { m.a * m.d - m.b * m.c }
+fn mat2_mul(x: Mat2, y: Mat2) -> Mat2 {
+  Mat2 { a: x.a*y.a + x.b*y.c, b: x.a*y.b + x.b*y.d,
+         c: x.c*y.a + x.d*y.c, d: x.c*y.b + x.d*y.d }
+}
+fn mat2_identity() -> Mat2 { Mat2 { a: 1.0, b: 0.0, c: 0.0, d: 1.0 } }

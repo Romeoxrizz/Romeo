@@ -1,0 +1,6 @@
+{
+  "name": "pybridge",
+  "version": "1.0.0",
+  "description": "Python library calls and JSON result access",
+  "entry": "src.romeo"
+}

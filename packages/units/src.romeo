@@ -1,0 +1,3 @@
+fn units_c_to_f(c: f64) -> f64 { c * 1.8 + 32.0 }
+fn units_f_to_c(f: f64) -> f64 { (f - 32.0) / 1.8 }
+fn units_km_to_miles(km: f64) -> f64 { km * 0.621371 }

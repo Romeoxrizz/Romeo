@@ -1,0 +1,4 @@
+use "ml"
+fn predict(features: [f64; 4], weights: [f64; 4], bias: f64) -> f64 {
+  ml_relu(ml_linear4(features, weights, bias))
+}

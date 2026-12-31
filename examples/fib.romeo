@@ -1,0 +1,15 @@
+/// Recursive Fibonacci: functions, if, tail expression.
+fn fib(n: i32) -> i32 {
+    if n < 2 {
+        return n
+    }
+    fib(n - 1) + fib(n - 2)
+}
+
+fn main() needs { Stdio } {
+    let i = 0
+    while i < 10 {
+        print(fib(i))
+        i = i + 1
+    }
+}

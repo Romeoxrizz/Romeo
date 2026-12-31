@@ -1,0 +1,6 @@
+{
+  "name": "arrays8",
+  "version": "1.0.0",
+  "description": "Eight item integer array helpers",
+  "entry": "src.romeo"
+}

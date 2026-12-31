@@ -1,0 +1,6 @@
+{
+  "name": "complex",
+  "version": "1.0.0",
+  "description": "Complex number arithmetic",
+  "entry": "src.romeo"
+}

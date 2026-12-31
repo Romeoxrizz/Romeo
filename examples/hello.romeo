@@ -1,0 +1,4 @@
+/// The smallest Romeo program.
+fn main() needs { Stdio } {
+    print("Hello, Romeo!")
+}

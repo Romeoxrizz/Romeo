@@ -1,0 +1,18 @@
+fn search_linear4(xs: [i32; 4], target: i32) -> i32 {
+  let i = 0
+  while i < 4 {
+    if xs[i] == target { return i }
+    i += 1
+  }
+  -1
+}
+fn search_binary4(xs: [i32; 4], target: i32) -> i32 {
+  let lo = 0
+  let hi = 3
+  while lo <= hi {
+    let mid = (lo + hi) / 2
+    if xs[mid] == target { return mid }
+    if xs[mid] < target { lo = mid + 1 } else { hi = mid - 1 }
+  }
+  -1
+}

@@ -1,0 +1,6 @@
+{
+  "name": "collision2d",
+  "version": "1.0.0",
+  "description": "Axis-aligned 2D collision tests",
+  "entry": "src.romeo"
+}

@@ -1,0 +1,13 @@
+#!romeo indent
+use "languagemodel"
+
+def main() needs Host, Stdio:
+    let model = lm_create("{\"vocab\":8,\"context\":8,\"width\":4,\"heads\":1,\"layers\":1,\"hidden\":8}")
+    let loss = "0"
+    for step in 0..300:
+        loss = lm_step_rate(model, "[0,1,2,3]", "[1,2,3,0]", 0.02)
+    print("final cross entropy")
+    print(loss)
+    print("generated tokens")
+    print(lm_sample(model, "[0]", 6))
+    let closed = lm_close(model)

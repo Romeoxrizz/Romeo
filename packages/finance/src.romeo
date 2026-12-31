@@ -1,0 +1,5 @@
+fn finance_percent(amount: f64, percent: f64) -> f64 { amount * percent / 100.0 }
+fn finance_discount(amount: f64, percent: f64) -> f64 { amount - finance_percent(amount, percent) }
+fn finance_simple_interest(principal: f64, rate: f64, years: f64) -> f64 {
+  principal * rate / 100.0 * years
+}
